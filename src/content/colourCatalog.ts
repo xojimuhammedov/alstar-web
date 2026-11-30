@@ -36,6 +36,7 @@ export const cardToGroup: Record<string, CatalogGroup | undefined> = {
   metallic: 'metallic',
   mirror: 'special',
   sparkling: 'special',
+  brush: 'special',
   wood: 'wood',
   marble: 'marble',
   // exclusive: not in the catalog yet — opens the whole catalogue.

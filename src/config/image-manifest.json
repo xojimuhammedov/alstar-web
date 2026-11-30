@@ -168,6 +168,14 @@
     "width": 1200,
     "height": 638
   },
+  "finish-brush": {
+    "widths": [
+      648,
+      718
+    ],
+    "width": 718,
+    "height": 1093
+  },
   "finish-exclusive": {
     "widths": [
       648,

@@ -97,6 +97,7 @@ export const uz: Dictionary = {
       { id: 'wood', name: 'Yog‘och naqshlari', sub: 'Oltin eman' },
       { id: 'marble', name: 'Marmar naqshlari', sub: 'Qora marmar' },
       { id: 'sparkling', name: 'Jilvalanuvchi ranglar', sub: 'Sparkling' },
+      { id: 'brush', name: 'Shtrixli (Brush) ranglar', sub: 'Oltin shtrix' },
       { id: 'exclusive', name: 'Eksklyuziv ranglar', sub: 'Qahvarang' },
     ],
     altSuffix: '— alyuminiy kompozit panel',

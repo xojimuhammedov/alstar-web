@@ -162,7 +162,7 @@ main:focus { outline: none; }
 .product-card:hover .product-link { color: #fff; }
 
 /* ---------- Colours (finish panels + colour catalogue) ---------- */
-.finish-grid { list-style: none; padding: 34px 0 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 38px 40px; position: relative; }
+.finish-grid { list-style: none; padding: 34px 0 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 38px 40px; max-width: 1040px; margin-inline: auto; position: relative; }
 .finish-grid::before { content: ''; position: absolute; inset: -40px 0 0; background: radial-gradient(ellipse 60% 55% at 50% 30%, rgba(255, 255, 255, 0.055), transparent 70%); pointer-events: none; }
 .finish-card { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: center; cursor: pointer; position: relative; }
 .finish-panel { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: #141618; box-shadow: 0 34px 50px -26px rgba(0, 0, 0, 0.95); transition: transform 0.7s var(--ease), filter 0.6s var(--ease); }
@@ -522,6 +522,8 @@ footer { padding: 42px 48px 28px; border-top: 1px solid var(--line); background:
   .product-image { aspect-ratio: auto; height: 460px; }
   .product-image img { object-fit: contain; }
   .finish-grid { grid-template-columns: repeat(2, 1fr); gap: 34px 32px; }
+  /* Nine finishes: the last card sits centred on its own row. */
+  .finish-grid > li:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 16px); }
   .news-grid { grid-template-columns: 1fr; }
   .tech-grid { grid-template-columns: repeat(2, 1fr); }
   .faq-grid { grid-template-columns: 1fr; gap: 36px; }

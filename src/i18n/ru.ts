@@ -97,6 +97,7 @@ export const ru: Dictionary = {
       { id: 'wood', name: 'Под дерево', sub: 'Дуб золотой' },
       { id: 'marble', name: 'Под мрамор', sub: 'Чёрный мрамор' },
       { id: 'sparkling', name: 'С блеском', sub: 'Спарклинг' },
+      { id: 'brush', name: 'Браш (штрих)', sub: 'Золотой штрих' },
       { id: 'exclusive', name: 'Эксклюзив', sub: 'Кофейный' },
     ],
     altSuffix: '— алюминиевая композитная панель',

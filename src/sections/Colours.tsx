@@ -144,7 +144,7 @@ export function Colours() {
           id: i.id,
           name: i.name,
           sub: i.sub,
-          // Mirror and sparkling share one catalog page, so their cards show no count of their own.
+          // Mirror, sparkling and brush share one catalog page, so their cards show no count of their own.
           count: isStatic && cardToGroup[i.id] && cardToGroup[i.id] !== 'special' ? groupCount(cardToGroup[i.id]!) : null,
           image: null,
         }));

@@ -97,6 +97,7 @@ export const en = {
       { id: 'wood', name: 'Wood', sub: 'Golden Oak' },
       { id: 'marble', name: 'Marble', sub: 'Black Marble' },
       { id: 'sparkling', name: 'Sparkling', sub: 'Sparkling' },
+      { id: 'brush', name: 'Brushed', sub: 'Gold Brush' },
       { id: 'exclusive', name: 'Exclusive', sub: 'Coffee' },
     ],
     altSuffix: 'finish aluminium composite panel',
