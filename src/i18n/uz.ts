@@ -52,6 +52,7 @@ export const uz: Dictionary = {
     copy: '2013-yildan buyon ALSTAR ilg‘or texnologiyalar asosida yuqori sifatli alyuminiy kompozit panellar ishlab chiqaradi. Biz zamonaviy arxitektura uchun yangi imkoniyatlar yaratamiz. Ko‘p yillik tajriba va sifat nazorati — ALSTAR’ning asosiy ustunliklari.',
     cta: 'Biz haqimizda',
     imageAlt: 'ALSTAR alyuminiy kompozit panel ishlab chiqarish korxonasi',
+    videoLabel: 'ALSTAR haqida videoni ijro etish',
   },
   products: {
     title: 'Mahsulotlar',

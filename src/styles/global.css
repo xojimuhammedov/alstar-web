@@ -133,6 +133,12 @@ main:focus { outline: none; }
 .media { position: relative; overflow: hidden; border: 1px solid var(--line); background: #101214; aspect-ratio: 16 / 10; }
 .media img { width: 100%; height: 100%; object-fit: cover; }
 .media .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 70px; height: 70px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.65); display: grid; place-items: center; background: rgba(0, 0, 0, 0.25); backdrop-filter: blur(5px); }
+.why-media { aspect-ratio: 16 / 9; }
+.why-media video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+.why-video-trigger { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.why-video-trigger .play { transition: transform 0.25s ease, background 0.25s ease; }
+.why-video-trigger:hover .play, .why-video-trigger:focus-visible .play { transform: translate(-50%, -50%) scale(1.08); background: rgba(0, 0, 0, 0.45); }
+.why-video-trigger:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
 .media .play::before { content: ''; width: 0; height: 0; border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-left: 14px solid #fff; margin-left: 4px; }
 .stats { margin: 88px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 54px 72px; }
 .stat { padding-top: 6px; display: flex; flex-direction: column; }

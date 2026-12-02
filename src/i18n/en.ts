@@ -52,6 +52,7 @@ export const en = {
     copy: 'Since 2013, we have been manufacturing aluminium composite panels that combine aesthetics, safety and durability — engineered for the demands of modern architecture.',
     cta: 'Our story',
     imageAlt: 'ALSTAR aluminium composite panel production facility',
+    videoLabel: 'Play the ALSTAR video',
   },
   products: {
     title: 'Products overview',
