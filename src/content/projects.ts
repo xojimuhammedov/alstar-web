@@ -86,8 +86,9 @@ export const galleryImage = (slug: string, n: 1 | 2 | 3) => `gallery-${slug}-${n
  * Picked from ALSTAR's Yandex Disk folders ("alstar dop" → shot-a###,
  * "altitude 16.06.2026" → shot-b###, numbers = DSC file numbers), only frames
  * that are not already used in the galleries above. Portrait 1600×2400; `wide`
- * = landscape 2400×1603, spans two grid columns. Order is chosen so 8 portrait +
- * 2 wide tiles fill whole rows at 4, 3 and 2 columns.
+ * = landscape 2400×1603, spans two grid columns. Order is chosen so the tiles
+ * (18 portrait + 3 wide = 24 cells) fill whole rows at 4, 3 and 2 columns: a wide
+ * tile must start on an even cell that is not the last column at 3 or 4 columns.
  */
 export const projectShots: { image: ImageName; project: Project['slug']; wide?: true }[] = [
   { image: 'shot-a054', project: 'nyuport-g1' },
@@ -100,4 +101,15 @@ export const projectShots: { image: ImageName; project: Project['slug']; wide?: 
   { image: 'shot-a047', project: 'pavilion' },
   { image: 'shot-a024', project: 'glass-office' },
   { image: 'shot-b058', project: 'kumushkon', wide: true },
+  { image: 'shot-a051', project: 'nyuport-g1' },
+  { image: 'shot-a044', project: 'pavilion' },
+  { image: 'shot-a026', project: 'glass-office' },
+  { image: 'shot-a070', project: 'ornament' },
+  { image: 'shot-b056', project: 'kumushkon', wide: true },
+  { image: 'shot-a041', project: 'pavilion' },
+  { image: 'shot-a061', project: 'nyuport-g1' },
+  { image: 'shot-a008', project: 'glass-office' },
+  { image: 'shot-a074', project: 'ornament' },
+  { image: 'shot-a043', project: 'pavilion' },
+  { image: 'shot-a067', project: 'nyuport-g1' },
 ];
