@@ -143,6 +143,10 @@ export const ru: Dictionary = {
       count: 'Проектов: {n}',
       open: 'Увеличить фото',
       close: 'Закрыть',
+      shotsKicker: 'С объектов',
+      shotsTitle: 'Кадры с объектов',
+      shotsIntro: 'Фасады с разных ракурсов — как панели ALSTAR выглядят на реальных зданиях.',
+      shotAlt: '{name} — фото с объекта',
     },
   },
   news: {

@@ -80,3 +80,24 @@ export const projects: Project[] = [
 ];
 
 export const galleryImage = (slug: string, n: 1 | 2 | 3) => `gallery-${slug}-${n}` as ImageName;
+
+/**
+ * "Obyektlardan lavhalar" — a photo wall of real site photos under the galleries.
+ * Picked from ALSTAR's Yandex Disk folders ("alstar dop" → shot-a###,
+ * "altitude 16.06.2026" → shot-b###, numbers = DSC file numbers), only frames
+ * that are not already used in the galleries above. Portrait 1600×2400; `wide`
+ * = landscape 2400×1603, spans two grid columns. Order is chosen so 8 portrait +
+ * 2 wide tiles fill whole rows at 4, 3 and 2 columns.
+ */
+export const projectShots: { image: ImageName; project: Project['slug']; wide?: true }[] = [
+  { image: 'shot-a054', project: 'nyuport-g1' },
+  { image: 'shot-a046', project: 'pavilion' },
+  { image: 'shot-a010', project: 'glass-office' },
+  { image: 'shot-a065', project: 'nyuport-g1' },
+  { image: 'shot-b053', project: 'kumushkon', wide: true },
+  { image: 'shot-a019', project: 'glass-office' },
+  { image: 'shot-a075', project: 'ornament' },
+  { image: 'shot-a047', project: 'pavilion' },
+  { image: 'shot-a024', project: 'glass-office' },
+  { image: 'shot-b058', project: 'kumushkon', wide: true },
+];

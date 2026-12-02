@@ -143,6 +143,10 @@ export const en = {
       count: '{n} projects',
       open: 'Enlarge photo',
       close: 'Close',
+      shotsKicker: 'On site',
+      shotsTitle: 'Shots from our sites',
+      shotsIntro: 'Façades from different angles — how ALSTAR panels look on real buildings.',
+      shotAlt: '{name} — photo from the site',
     },
   },
   news: {

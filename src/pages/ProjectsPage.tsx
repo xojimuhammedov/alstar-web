@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { useState } from 'react';
 import { PageHero } from '../components/PageHero';
 import { Img } from '../components/ui';
-import { galleryImage, projects } from '../content/projects';
+import { galleryImage, projects, projectShots } from '../content/projects';
 import type { ImageName } from '../config/images';
 import { useApiProjects, type ApiProject } from '../hooks/useApiProjects';
 import { useI18n } from '../i18n';
@@ -110,6 +110,40 @@ export function ProjectsPage() {
               }))}
             />
           ))}
+        </div>
+      </section>
+
+      <section className="section shots" aria-labelledby="shots-title">
+        <div className="container">
+          <div className="shots-head">
+            <p className="shots-kicker">{p.shotsKicker}</p>
+            <h2 id="shots-title">{p.shotsTitle}</h2>
+            <p className="shots-intro">{p.shotsIntro}</p>
+          </div>
+          <div className="shots-wall">
+            {projectShots.map((s) => {
+              const name = projects.find((x) => x.slug === s.project)?.title[locale] ?? '';
+              const photo: Photo = { name: s.image, alt: p.shotAlt.replace('{name}', name) };
+              return (
+                <button
+                  type="button"
+                  key={s.image}
+                  className={s.wide ? 'shot shot-wide' : 'shot'}
+                  onClick={() => setOpen(photo)}
+                  aria-label={`${p.open}: ${photo.alt}`}
+                >
+                  <Img
+                    name={s.image}
+                    alt={photo.alt}
+                    sizes={s.wide ? '(max-width: 760px) 100vw, (max-width: 1100px) 66vw, 50vw' : '(max-width: 760px) 50vw, (max-width: 1100px) 33vw, 25vw'}
+                  />
+                  <span className="shot-name" aria-hidden="true">
+                    {name}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 

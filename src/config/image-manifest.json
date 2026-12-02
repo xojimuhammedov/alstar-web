@@ -423,6 +423,96 @@
     "width": 1080,
     "height": 1080
   },
+  "shot-a010": {
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "shot-a019": {
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "shot-a024": {
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "shot-a046": {
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "shot-a047": {
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "shot-a054": {
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "shot-a065": {
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "shot-a075": {
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "width": 1600,
+    "height": 2400
+  },
+  "shot-b053": {
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2400,
+    "height": 1603
+  },
+  "shot-b058": {
+    "widths": [
+      480,
+      960,
+      1600
+    ],
+    "width": 2400,
+    "height": 1603
+  },
   "tech-certificates": {
     "widths": [
       256

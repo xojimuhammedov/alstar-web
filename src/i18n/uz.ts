@@ -143,6 +143,10 @@ export const uz: Dictionary = {
       count: '{n} ta loyiha',
       open: 'Rasmni kattalashtirish',
       close: 'Yopish',
+      shotsKicker: 'Obyektlardan',
+      shotsTitle: 'Obyektlardan lavhalar',
+      shotsIntro: 'Fasadlar turli rakurslardan — ALSTAR panellari real binolarda qanday ko‘rinishi.',
+      shotAlt: '{name} — obyektdan fotolavha',
     },
   },
   news: {

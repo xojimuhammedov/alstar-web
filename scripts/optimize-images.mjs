@@ -22,6 +22,8 @@ const widthsFor = (name) => {
   // Editorial Gallery: 01 = main 1600×1000, 02–03 = details 800×490.
   if (/^gallery-.+-1$/.test(name)) return [640, 1000, 1600];
   if (name.startsWith('gallery-')) return [400, 800];
+  // Projects page photo wall: real site photos, mostly portrait (1600×2400).
+  if (name.startsWith('shot-')) return [480, 960, 1600];
   if (name.startsWith('article-')) return [240, 640, 1280];
   if (name.startsWith('cert-')) return [360, 720, 1100];
   if (name.startsWith('tech-')) return [256];
