@@ -38,21 +38,26 @@ export const ralColours: RalColour[] = [
   { code: 'RAL 8014', hex: '#4a3526', group: 'brown' },
 ];
 
-/** Colour series: finish swatch + where it looks good in real life. */
+/**
+ * Colour series: finish swatch + where it looks good in real life.
+ * ALSTAR, 2 Dec: the backgrounds should be ALSTAR's own façades — their designer may
+ * compose the final ones. Until then: marble → Turkiston's grey stone-effect panels;
+ * `metallic` and `mirror` are still stock photos, waiting for the designer.
+ */
 export const series: { id: string; swatch: ImageName; example: ImageName }[] = [
   { id: 'solid', swatch: 'finish-matte', example: 'gallery-nyuport-g1-1' },
   { id: 'metallic', swatch: 'finish-metallic', example: 'article-pvdf' },
   { id: 'wood', swatch: 'finish-wood', example: 'gallery-kumushkon-2' },
-  { id: 'marble', swatch: 'finish-marble', example: 'article-interior' },
+  { id: 'marble', swatch: 'finish-marble', example: 'gallery-turkiston-2' },
   { id: 'mirror', swatch: 'finish-mirror', example: 'article-architecture' },
   { id: 'sparkling', swatch: 'finish-sparkling', example: 'gallery-pavilion-1' },
 ];
 
-/** "In real life" gallery — façades and interiors. */
+/** "In real life" gallery — only ALSTAR's own façades (ALSTAR, 2 Dec: no stock photos). */
 export const lifeGallery: ImageName[] = [
-  'gallery-glass-office-1',
-  'article-interior',
+  'gallery-bodomzor-1',
+  'gallery-ornament-2',
+  'gallery-turkiston-3',
+  'gallery-turkiston-1',
   'gallery-ornament-1',
-  'article-finish',
-  'gallery-white-tower-1',
 ];

@@ -21,16 +21,42 @@ export interface Project {
 export const projects: Project[] = [
   {
     slug: 'nyuport-g1',
-    title: { uz: 'Nyuport — G1', ru: 'Ньюпорт — Г1', en: 'Newport — G1' },
+    title: {
+      uz: '“Newport” turar-joy majmuasi',
+      ru: 'Жилой комплекс «Newport»',
+      en: 'Newport residential complex',
+    },
     finish: {
-      uz: 'Och kulrang va antratsit panellar',
-      ru: 'Светло-серые и антрацитовые панели',
-      en: 'Light grey and anthracite panels',
+      uz: 'G1 — qiyin yonuvchi AKP panellar bilan qoplangan',
+      ru: 'Облицовка трудногорючими панелями АКП класса G1',
+      en: 'Clad in G1 low-flammability ACP panels',
     },
   },
   {
+    // ALSTAR, 2 Dec 17:34–17:35: photo albums of several branches clad by ALSTAR.
+    // Photos come from Telegram (compressed, 1280 px max) — originals would be sharper.
+    slug: 'oqtepa-lavash',
+    title: {
+      uz: '“Oqtepa Lavash” filiallari',
+      ru: 'Филиалы «Oqtepa Lavash»',
+      en: 'Oqtepa Lavash branches',
+    },
+    finish: {
+      uz: 'Qizil va yog‘och teksturali panellar, to‘q kulrang fasad',
+      ru: 'Красные панели, панели под дерево и тёмно-серый фасад',
+      en: 'Red and wood-grain panels with a dark grey façade',
+    },
+    nameToConfirm: true,
+  },
+  {
+    // ALSTAR, 2 Dec: a mountain site; photos still show the construction stage —
+    // to be replaced with frames from the C16xx videos.
     slug: 'kumushkon',
-    title: { uz: 'Kumushkon obyekti', ru: 'Объект в Кумушкане', en: 'Kumushkon project' },
+    title: {
+      uz: 'Kumushkon — tog‘ bag‘ridagi obyekt',
+      ru: 'Кумушкан — объект в горах',
+      en: 'Kumushkon — a mountain project',
+    },
     finish: {
       uz: 'Yog‘och teksturasi va perforatsiyalangan panellar',
       ru: 'Текстура дерева и перфорированные панели',
@@ -39,12 +65,18 @@ export const projects: Project[] = [
   },
   {
     slug: 'ornament',
-    title: { uz: 'Milliy naqshli bino', ru: 'Здание с национальным орнаментом', en: 'Building with national ornament' },
-    finish: {
-      uz: 'Och bej panellar va naqshli qoplama',
-      ru: 'Светло-бежевые панели и орнамент',
-      en: 'Light beige panels with ornament',
+    title: {
+      uz: 'Naqshi go‘zal, fasadi mukammal',
+      ru: 'Восточный орнамент — современный фасад',
+      en: 'Eastern ornament, modern façade',
     },
+    finish: {
+      uz: 'Och bej panellar va milliy naqshli qoplama',
+      ru: 'Светло-бежевые панели и национальный орнамент',
+      en: 'Light beige panels with national ornament',
+    },
+    // ALSTAR, 2 Dec 17:30: asked for a rhyming title instead of "Milliy naqshli bino";
+    // this one is our proposal — waiting for Otabek's OK.
     nameToConfirm: true,
   },
   {
@@ -58,22 +90,30 @@ export const projects: Project[] = [
     nameToConfirm: true,
   },
   {
-    slug: 'glass-office',
-    title: { uz: 'Ofis binosi', ru: 'Офисное здание', en: 'Office building' },
-    finish: {
-      uz: 'Oq, antratsit va yog‘och teksturali panellar',
-      ru: 'Белые, антрацитовые и «под дерево» панели',
-      en: 'White, anthracite and wood-grain panels',
+    // Was "Ofis binosi": photo 01 is Bodomzor, 02–03 another building (ALSTAR, 2 Dec).
+    slug: 'bodomzor',
+    title: {
+      uz: 'Bodomzordagi ofis binosi',
+      ru: 'Офисное здание на Бодомзоре',
+      en: 'Office building in Bodomzor',
     },
-    nameToConfirm: true,
+    finish: {
+      uz: 'G1 — qiyin yonuvchi oq va antratsit panellar',
+      ru: 'Белые и антрацитовые трудногорючие панели G1',
+      en: 'White and anthracite G1 low-flammability panels',
+    },
   },
   {
-    slug: 'white-tower',
-    title: { uz: 'Ko‘p qavatli bino', ru: 'Многоэтажное здание', en: 'Multi-storey building' },
+    slug: 'turkiston',
+    title: {
+      uz: 'Turkiston viloyatidagi ofis binosi',
+      ru: 'Офисное здание в Туркестанской области',
+      en: 'Office building in Turkistan region',
+    },
     finish: {
-      uz: 'Oq panellar va shisha fasad',
-      ru: 'Белые панели и стеклянный фасад',
-      en: 'White panels and glazed façade',
+      uz: 'Yog‘och teksturali va kulrang tosh teksturali panellar',
+      ru: 'Панели под дерево и серый камень',
+      en: 'Wood-grain and grey stone-effect panels',
     },
     nameToConfirm: true,
   },
@@ -93,22 +133,22 @@ export const galleryImage = (slug: string, n: 1 | 2 | 3) => `gallery-${slug}-${n
 export const projectShots: { image: ImageName; project: Project['slug']; wide?: true }[] = [
   { image: 'shot-a054', project: 'nyuport-g1' },
   { image: 'shot-a046', project: 'pavilion' },
-  { image: 'shot-a010', project: 'glass-office' },
+  { image: 'shot-a010', project: 'bodomzor' },
   { image: 'shot-a065', project: 'nyuport-g1' },
   { image: 'shot-b053', project: 'kumushkon', wide: true },
-  { image: 'shot-a019', project: 'glass-office' },
+  { image: 'shot-a019', project: 'turkiston' },
   { image: 'shot-a075', project: 'ornament' },
   { image: 'shot-a047', project: 'pavilion' },
-  { image: 'shot-a024', project: 'glass-office' },
+  { image: 'shot-a024', project: 'turkiston' },
   { image: 'shot-b058', project: 'kumushkon', wide: true },
   { image: 'shot-a051', project: 'nyuport-g1' },
   { image: 'shot-a044', project: 'pavilion' },
-  { image: 'shot-a026', project: 'glass-office' },
+  { image: 'shot-a026', project: 'turkiston' },
   { image: 'shot-a070', project: 'ornament' },
   { image: 'shot-b056', project: 'kumushkon', wide: true },
   { image: 'shot-a041', project: 'pavilion' },
   { image: 'shot-a061', project: 'nyuport-g1' },
-  { image: 'shot-a008', project: 'glass-office' },
+  { image: 'shot-a008', project: 'bodomzor' },
   { image: 'shot-a074', project: 'ornament' },
   { image: 'shot-a043', project: 'pavilion' },
   { image: 'shot-a067', project: 'nyuport-g1' },

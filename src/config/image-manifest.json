@@ -240,7 +240,7 @@
     "width": 911,
     "height": 502
   },
-  "gallery-glass-office-1": {
+  "gallery-bodomzor-1": {
     "widths": [
       640,
       1000,
@@ -249,7 +249,7 @@
     "width": 1600,
     "height": 1000
   },
-  "gallery-glass-office-2": {
+  "gallery-bodomzor-2": {
     "widths": [
       400,
       800
@@ -257,7 +257,7 @@
     "width": 800,
     "height": 490
   },
-  "gallery-glass-office-3": {
+  "gallery-bodomzor-3": {
     "widths": [
       400,
       800
@@ -315,6 +315,30 @@
     "width": 800,
     "height": 490
   },
+  "gallery-oqtepa-lavash-1": {
+    "widths": [
+      640,
+      922
+    ],
+    "width": 922,
+    "height": 576
+  },
+  "gallery-oqtepa-lavash-2": {
+    "widths": [
+      400,
+      800
+    ],
+    "width": 800,
+    "height": 490
+  },
+  "gallery-oqtepa-lavash-3": {
+    "widths": [
+      400,
+      800
+    ],
+    "width": 800,
+    "height": 490
+  },
   "gallery-ornament-1": {
     "widths": [
       640,
@@ -365,7 +389,7 @@
     "width": 800,
     "height": 490
   },
-  "gallery-white-tower-1": {
+  "gallery-turkiston-1": {
     "widths": [
       640,
       1000,
@@ -374,7 +398,7 @@
     "width": 1600,
     "height": 1000
   },
-  "gallery-white-tower-2": {
+  "gallery-turkiston-2": {
     "widths": [
       400,
       800
@@ -382,7 +406,7 @@
     "width": 800,
     "height": 490
   },
-  "gallery-white-tower-3": {
+  "gallery-turkiston-3": {
     "widths": [
       400,
       800
