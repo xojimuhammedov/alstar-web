@@ -105,6 +105,7 @@ export const projects: Project[] = [
     },
   },
   {
+    // 10 Dec: all three replaced with the designer's banners (Bakhtiyor Pozilov, #Turkiston).
     slug: 'turkiston',
     title: {
       uz: 'Turkiston viloyatidagi ofis binosi',
