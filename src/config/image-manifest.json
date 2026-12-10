@@ -318,10 +318,11 @@
   "gallery-oqtepa-lavash-1": {
     "widths": [
       640,
-      922
+      1000,
+      1600
     ],
-    "width": 922,
-    "height": 576
+    "width": 1600,
+    "height": 1000
   },
   "gallery-oqtepa-lavash-2": {
     "widths": [

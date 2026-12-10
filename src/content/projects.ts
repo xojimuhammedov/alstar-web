@@ -34,7 +34,7 @@ export const projects: Project[] = [
   },
   {
     // ALSTAR, 2 Dec 17:34–17:35: photo albums of several branches clad by ALSTAR.
-    // Photos come from Telegram (compressed, 1280 px max) — originals would be sharper.
+    // 10 Dec: replaced with the designer's banners (Bakhtiyor Pozilov, 1600×1000 / 800×490).
     slug: 'oqtepa-lavash',
     title: {
       uz: '“Oqtepa Lavash” filiallari',
@@ -91,6 +91,7 @@ export const projects: Project[] = [
   },
   {
     // Was "Ofis binosi": photo 01 is Bodomzor, 02–03 another building (ALSTAR, 2 Dec).
+    // 10 Dec: all three replaced with the designer's banners (Bakhtiyor Pozilov).
     slug: 'bodomzor',
     title: {
       uz: 'Bodomzordagi ofis binosi',
