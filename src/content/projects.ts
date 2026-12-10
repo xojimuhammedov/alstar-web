@@ -49,8 +49,11 @@ export const projects: Project[] = [
     nameToConfirm: true,
   },
   {
-    // ALSTAR, 2 Dec: a mountain site; photos still show the construction stage —
-    // to be replaced with frames from the C16xx videos.
+    // ALSTAR, 2 Dec: a mountain site; photos showed the construction stage.
+    // 10 Dec: no finished-building photos exist yet, so the gallery uses the cleanest
+    // frames from "altitude 16.06.2026" (Yandex Disk): 01 = DSC00055, 02 = DSC00059,
+    // 03 = DSC00054 (top part, above the protective film). Swap for designer banners
+    // or finished photos when they arrive.
     slug: 'kumushkon',
     title: {
       uz: 'Kumushkon — tog‘ bag‘ridagi obyekt',

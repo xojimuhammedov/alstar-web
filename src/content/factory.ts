@@ -47,7 +47,7 @@ export const ralColours: RalColour[] = [
 export const series: { id: string; swatch: ImageName; example: ImageName }[] = [
   { id: 'solid', swatch: 'finish-matte', example: 'gallery-nyuport-g1-1' },
   { id: 'metallic', swatch: 'finish-metallic', example: 'article-pvdf' },
-  { id: 'wood', swatch: 'finish-wood', example: 'gallery-kumushkon-2' },
+  { id: 'wood', swatch: 'finish-wood', example: 'gallery-kumushkon-3' },
   { id: 'marble', swatch: 'finish-marble', example: 'gallery-turkiston-2' },
   { id: 'mirror', swatch: 'finish-mirror', example: 'article-architecture' },
   { id: 'sparkling', swatch: 'finish-sparkling', example: 'gallery-pavilion-1' },
