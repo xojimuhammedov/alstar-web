@@ -49,11 +49,8 @@ export const projects: Project[] = [
     nameToConfirm: true,
   },
   {
-    // ALSTAR, 2 Dec: a mountain site; photos showed the construction stage.
-    // 10 Dec: no finished-building photos exist yet, so the gallery uses the cleanest
-    // frames from "altitude 16.06.2026" (Yandex Disk): 01 = DSC00055, 02 = DSC00059,
-    // 03 = DSC00054 (top part, above the protective film). Swap for designer banners
-    // or finished photos when they arrive.
+    // ALSTAR, 2 Dec: a mountain site. 10 Dec: designer's banners (01 = finished corner,
+    // 02–03 = construction stage, retouched).
     slug: 'kumushkon',
     title: {
       uz: 'Kumushkon — tog‘ bag‘ridagi obyekt',
@@ -67,6 +64,7 @@ export const projects: Project[] = [
     },
   },
   {
+    // 10 Dec: designer's banners.
     slug: 'ornament',
     title: {
       uz: 'Naqshi go‘zal, fasadi mukammal',
