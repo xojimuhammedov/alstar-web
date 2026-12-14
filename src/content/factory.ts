@@ -41,8 +41,10 @@ export const ralColours: RalColour[] = [
 /**
  * Colour series: finish swatch + where it looks good in real life.
  * ALSTAR, 2 Dec: the backgrounds should be ALSTAR's own façades — their designer may
- * compose the final ones. Until then: marble → Turkiston's grey stone-effect panels;
- * `metallic` and `mirror` are still stock photos, waiting for the designer.
+ * compose the final ones. Until then: marble → Turkiston's grey stone-effect panels.
+ * ALSTAR, 11 Dec: the wood swatch is the designer's sharper ALS-029 (Golden Oak).
+ * ALSTAR, 14 Dec: there are no ALSTAR façades in metallic or mirror, so those two
+ * backgrounds stay picked photos (to be replaced with Pinterest picks).
  */
 export const series: { id: string; swatch: ImageName; example: ImageName }[] = [
   { id: 'solid', swatch: 'finish-matte', example: 'gallery-nyuport-g1-1' },
