@@ -79,6 +79,10 @@ export const site = {
     facilityM2: null as number | null,
     projects: null as number | null,
     team: 100,
+    exportCountries: 5,
+    completedObjects: 100000,
+    warrantyYears: 15,
+    colors: 50,
   },
 } as const;
 

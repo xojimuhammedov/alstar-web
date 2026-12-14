@@ -46,6 +46,10 @@ export const uz: Dictionary = {
     facility: 'm² ishlab chiqarish maydoni',
     projects: 'Bajarilgan loyihalar',
     team: 'Jamoa a’zolari',
+    exportCountries: 'Davlatlarga eksport',
+    completedObjects: 'Tugatilgan obyektlar',
+    warranty: 'Yil kafolat',
+    colors: 'Ranglar palitrasi',
   },
   why: {
     title: 'Nega ALSTAR',

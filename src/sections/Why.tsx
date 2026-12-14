@@ -1,5 +1,5 @@
 import { Button, delay, Img } from '../components/ui';
-import { visibleStats } from '../config/stats';
+import { whyStats } from '../config/stats';
 import { formatNumber, useCountUp } from '../hooks/useCountUp';
 import { useI18n } from '../i18n';
 import { BASE } from '../routes';
@@ -12,7 +12,7 @@ const POSTER_SRC = `${BASE}images/why-facility-1672.webp`;
 export function Why() {
   const { t } = useI18n();
   const [playing, setPlaying] = useState(false);
-  const items = visibleStats(t);
+  const items = whyStats(t);
   const { ref, values } = useCountUp<HTMLDListElement>(items.map((i) => i.value));
 
   return (

@@ -46,6 +46,10 @@ export const ru: Dictionary = {
     facility: 'м² производства',
     projects: 'Реализованных проектов',
     team: 'Сотрудников',
+    exportCountries: 'Стран экспорта',
+    completedObjects: 'Завершённых объектов',
+    warranty: 'Лет гарантии',
+    colors: 'Цветов в палитре',
   },
   why: {
     title: 'Почему ALSTAR',

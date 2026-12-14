@@ -46,6 +46,10 @@ export const en = {
     facility: 'm² production facility',
     projects: 'Projects completed',
     team: 'Team members',
+    exportCountries: 'Export countries',
+    completedObjects: 'Completed buildings',
+    warranty: 'Year warranty',
+    colors: 'Colour palette',
   },
   why: {
     title: 'Why ALSTAR',

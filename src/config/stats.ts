@@ -21,3 +21,15 @@ export function visibleStats(t: Dictionary): StatItem[] {
     .filter((s): s is typeof s & { value: number } => s.value !== null)
     .map((s) => ({ ...s, label: t.stats[s.key] }));
 }
+
+/** "Why ALSTAR" shows the shared figures followed by its own extra ones. */
+export function whyStats(t: Dictionary): StatItem[] {
+  const { stats } = site;
+  const extra: { key: StatItem['key']; value: number; suffix: string }[] = [
+    { key: 'exportCountries', value: stats.exportCountries, suffix: '+' },
+    { key: 'completedObjects', value: stats.completedObjects, suffix: '+' },
+    { key: 'warranty', value: stats.warrantyYears, suffix: '+' },
+    { key: 'colors', value: stats.colors, suffix: '+' },
+  ];
+  return [...visibleStats(t), ...extra.map((s) => ({ ...s, label: t.stats[s.key] }))];
+}
