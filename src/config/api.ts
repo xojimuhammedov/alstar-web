@@ -20,6 +20,8 @@ export interface FinishVariantDto {
   finish: string;
   code: string;
   ral: string;
+  /** Sub-type for colours without a RAL number: Mirror, Sparkling, Brush. */
+  kind: string;
   image: string | null;
   order: number;
   name: string;
@@ -36,6 +38,8 @@ export interface ProjectListDto {
   is_featured: boolean;
   is_concept: boolean;
   title: string;
+  /** "Panellar: …" — the finishes / panel colours used. */
+  finish: string;
   image_alt: string;
 }
 

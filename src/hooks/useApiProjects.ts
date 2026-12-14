@@ -5,6 +5,8 @@ import type { Locale } from '../i18n';
 export interface ApiProject {
   slug: string;
   title: string;
+  /** Finishes used ("Panellar: …"); empty for older entries. */
+  finish: string;
   location: string;
   /** Main image first, then the gallery. */
   images: string[];
@@ -34,6 +36,7 @@ export function useApiProjects(locale: Locale, knownSlugs: string[]) {
           .map((d) => ({
             slug: d.slug,
             title: d.title,
+            finish: d.finish ?? '',
             location: d.location,
             images: [d.image, ...d.images.map((i) => i.image)].filter((x): x is string => Boolean(x)),
           }))

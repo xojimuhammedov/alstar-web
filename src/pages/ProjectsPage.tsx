@@ -102,7 +102,7 @@ export function ProjectsPage() {
               index={projects.length + i + 1}
               id={x.slug}
               title={x.title}
-              meta={x.location || undefined}
+              meta={x.finish ? `${p.finish}: ${x.finish}` : x.location || undefined}
               onOpen={setOpen}
               photos={x.images.map((src, j) => ({
                 src,

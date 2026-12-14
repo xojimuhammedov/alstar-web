@@ -111,43 +111,39 @@ function SwatchGrid({
           </div>
           <span className="swatch-code">{v.code}</span>
           <span className="swatch-name">{v.name}</span>
-          <span className="swatch-meta">{[v.ral, showFinish ? v.finishName : ''].filter(Boolean).join(' · ')}</span>
+          <span className="swatch-meta">{[v.ral || v.kind, showFinish ? v.finishName : ''].filter(Boolean).join(' · ')}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-/** Home-page colour section: finish cards that open the catalogue page (/ranglar/). */
+/**
+ * Home-page colour section: finish cards that open the catalogue page (/ranglar/).
+ * The nine cards are fixed design; the catalogue (bundled or from the API, same
+ * group slugs) only supplies the colour counts.
+ */
 export function Colours() {
   const { t, locale } = useI18n();
   const c = t.colours;
   const finishes = useFinishes(locale);
   const page = pageHref(locale, { page: 'colours' });
-  const isStatic = finishes.status === 'ready' && finishes.source === 'static';
-  /** Which catalogue filter a finish card opens (the static catalogue groups mirror/sparkling together). */
-  const target = (cardId: string) => (isStatic ? (cardToGroup[cardId] ?? ALL) : cardId);
+  /** Which catalogue filter a finish card opens (mirror, sparkling and brush share one group). */
+  const target = (cardId: string) => cardToGroup[cardId] ?? ALL;
   const groupCount = (id: string) =>
     finishes.status === 'ready' ? (finishes.data.find((f) => f.slug === id)?.variants_count ?? null) : null;
 
-  const cards: Card[] =
-    finishes.status === 'ready' && finishes.source === 'api'
-      ? finishes.data.map((f) => ({
-          id: f.slug,
-          name: f.name,
-          sub: f.featured?.name ?? '',
-          count: f.variants_count,
-          // No cover uploaded: fall back to the featured colour's swatch.
-          image: f.image ?? f.featured?.image ?? null,
-        }))
-      : c.items.map((i) => ({
-          id: i.id,
-          name: i.name,
-          sub: i.sub,
-          // Mirror, sparkling and brush share one catalog page, so their cards show no count of their own.
-          count: isStatic && cardToGroup[i.id] && cardToGroup[i.id] !== 'special' ? groupCount(cardToGroup[i.id]!) : null,
-          image: null,
-        }));
+  const cards: Card[] = c.items.map((i) => {
+    const group = cardToGroup[i.id];
+    return {
+      id: i.id,
+      name: i.name,
+      sub: i.sub,
+      // Mirror, sparkling and brush share one catalog page, so their cards show no count of their own.
+      count: group && group !== 'special' ? groupCount(group) : null,
+      image: null,
+    };
+  });
 
   return (
     <section className="section finishes" id="colours" aria-labelledby="colours-title">
@@ -158,12 +154,9 @@ export function Colours() {
 
         <ul className="finish-grid" role="list">
           {cards.map((card, i) => {
-            // Only cards present at page load are watched by useReveal; ones that
-            // exist only in the API (added in the admin) render visible straight away.
-            const isBundled = c.items.some((item) => item.id === card.id);
             const to = target(card.id);
             return (
-              <li className={isBundled ? 'reveal' : undefined} style={isBundled ? delay((i % 4) * 70) : undefined} key={card.id}>
+              <li className="reveal" style={delay((i % 4) * 70)} key={card.id}>
                 <a className="finish-card" href={to === ALL ? page : `${page}#${to}`} aria-label={fill(c.open, { name: card.name })}>
                   <PanelImage card={card} alt={`${card.name} ${c.altSuffix}`} />
                   <span className="finish-label">
