@@ -5,11 +5,10 @@ import { PageHero } from '../components/PageHero';
 import { Img } from '../components/ui';
 import { galleryImage, projects, projectShots } from '../content/projects';
 import type { ImageName } from '../config/images';
-import { useApiProjects, type ApiProject } from '../hooks/useApiProjects';
 import { useI18n } from '../i18n';
 import { Cta } from '../sections/Cta';
 
-type Photo = { name?: ImageName; src?: string; alt: string };
+type Photo = { name: ImageName; alt: string };
 
 /** Editorial Gallery: 01 — whole building (large, left), 02–03 — façade / ACP details (stacked, right). */
 function Gallery({
@@ -37,7 +36,7 @@ function Gallery({
       onClick={() => onOpen(p)}
       aria-label={`${t.projects.page.open}: ${p.alt}`}
     >
-      {p.name ? <Img name={p.name} alt={p.alt} sizes={sizes} /> : <img src={p.src} alt={p.alt} loading="lazy" decoding="async" />}
+      <Img name={p.name} alt={p.alt} sizes={sizes} />
       <span className="eg-num" aria-hidden="true">
         {String(i + 1).padStart(2, '0')}
       </span>
@@ -64,16 +63,11 @@ export function ProjectsPage() {
   const { t, locale } = useI18n();
   const p = t.projects.page;
   const [open, setOpen] = useState<Photo | null>(null);
-  const extra: ApiProject[] = useApiProjects(
-    locale,
-    projects.map((x) => x.slug),
-  );
-  const total = projects.length + extra.length;
 
   return (
     <>
       <PageHero kicker={p.kicker} title={p.title} intro={p.intro} crumbs={[{ label: t.projects.title }]}>
-        <p className="page-count">{p.count.replace('{n}', String(total))}</p>
+        <p className="page-count">{p.count.replace('{n}', String(projects.length))}</p>
       </PageHero>
 
       <section className="section eg-list" aria-label={p.title}>
@@ -86,30 +80,15 @@ export function ProjectsPage() {
                 index={i + 1}
                 id={x.slug}
                 title={name}
-                meta={`${p.finish}: ${x.finish[locale]}`}
+                meta={x.finish[locale] ? `${p.finish}: ${x.finish[locale]}` : x.location || undefined}
                 onOpen={setOpen}
-                photos={[
-                  { name: galleryImage(x.slug, 1), alt: p.mainAlt.replace('{name}', name) },
-                  { name: galleryImage(x.slug, 2), alt: p.detailAlt.replace('{name}', name) },
-                  { name: galleryImage(x.slug, 3), alt: p.detailAlt.replace('{name}', name) },
-                ]}
+                photos={Array.from({ length: x.photos ?? 3 }, (_, n) => ({
+                  name: galleryImage(x.slug, n + 1),
+                  alt: (n === 0 ? p.mainAlt : p.detailAlt).replace('{name}', name),
+                }))}
               />
             );
           })}
-          {extra.map((x, i) => (
-            <Gallery
-              key={x.slug}
-              index={projects.length + i + 1}
-              id={x.slug}
-              title={x.title}
-              meta={x.finish ? `${p.finish}: ${x.finish}` : x.location || undefined}
-              onOpen={setOpen}
-              photos={x.images.map((src, j) => ({
-                src,
-                alt: (j === 0 ? p.mainAlt : p.detailAlt).replace('{name}', x.title),
-              }))}
-            />
-          ))}
         </div>
       </section>
 
@@ -153,11 +132,7 @@ export function ProjectsPage() {
           <Dialog.Content className="lightbox photo-lightbox" aria-describedby={undefined}>
             <Dialog.Title className="sr-only">{open?.alt}</Dialog.Title>
             <div className="lightbox-media">
-              {open?.name ? (
-                <Img name={open.name} alt={open.alt} sizes="92vw" priority />
-              ) : (
-                open && <img src={open.src} alt={open.alt} />
-              )}
+              {open && <Img name={open.name} alt={open.alt} sizes="92vw" priority />}
             </div>
             <Dialog.Close className="cert-btn lightbox-close" aria-label={p.close}>
               <X size={18} strokeWidth={1.5} />

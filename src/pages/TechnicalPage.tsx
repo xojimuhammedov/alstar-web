@@ -49,7 +49,8 @@ export function TechnicalPage() {
           </div>
           <ul className="sheet-grid" role="list">
             {productsPage[locale].products.map((d, i) => {
-              const item = t.products.items.find((x) => x.id === d.id)!;
+              const item = t.products.items.find((x) => x.id === d.id);
+              if (!item) return null; // switched off in the admin
               return (
                 <li className="sheet-card reveal" style={delay(i * 90)} key={d.id}>
                   <div className="sheet-media">

@@ -7,8 +7,8 @@ import { productsPage } from '../content/products';
 import { technicalPage } from '../content/technical';
 import { imageSet } from '../config/images';
 import { defaultLocale, getDictionary, localeInfo, locales, type Locale } from '../i18n';
-import { routeExists, routePath, stripBase, type Route } from '../routes';
-import { buildSchema } from './schema';
+import { routeExists, routePath, type Route } from '../routes';
+import { absImage, buildSchema } from './schema';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -48,12 +48,13 @@ export function pageMeta(locale: Locale, route: Route): PageMeta {
       return { ...base, title: t.articles.metaTitle, description: t.articles.metaDescription };
     case 'article': {
       const a = articleBySlug(route.slug);
-      if (!a) break;
+      // Switched off in the admin: the page shows the list instead (ArticlePage).
+      if (!a) return { ...base, title: t.articles.metaTitle, description: t.articles.metaDescription };
       const img = imageSet(a.image);
       return {
         title: a.seoTitle,
         description: a.metaDescription,
-        image: { url: `${site.url}${stripBase(img.src)}`, width: img.width, height: img.height, type: 'image/webp' },
+        image: { url: absImage(a.image), width: img.width ?? 1200, height: img.height ?? 630, type: 'image/webp' },
         imageAlt: a.imageAlt,
         type: 'article',
       };

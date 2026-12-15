@@ -2,12 +2,17 @@
 // search engines (ChatGPT, Perplexity, Gemini, Claude) unambiguous facts.
 import { site } from '../config/site';
 import { articleBySlug } from '../content/articles';
-import { imageSet } from '../config/images';
+import { imageSet, type ImageName } from '../config/images';
 import { getDictionary, localeInfo, localePath, type Locale } from '../i18n';
 import { routePath, stripBase, type Route } from '../routes';
 import { pageMeta } from './head';
 
 const abs = (path: string) => `${site.url}${path}`;
+/** Absolute address of a bundled picture, or of one from the API. */
+export const absImage = (name: ImageName) => {
+  const src = imageSet(name).src ?? '';
+  return /^https?:/.test(src) ? src : abs(stripBase(src));
+};
 
 export function buildSchema(locale: Locale, route: Route = { page: 'home' }) {
   const t = getDictionary(locale);
@@ -32,7 +37,7 @@ export function buildSchema(locale: Locale, route: Route = { page: 'home' }) {
     foundingDate: String(site.foundingYear),
     email: site.email,
     telephone: site.phones[0],
-    numberOfEmployees: { '@type': 'QuantitativeValue', minValue: site.stats.team },
+    ...(site.stats.team && { numberOfEmployees: { '@type': 'QuantitativeValue', minValue: site.stats.team } }),
     areaServed: site.areaServed.map((code) => ({ '@type': 'Country', identifier: code })),
     knowsAbout: [
       'Aluminium composite panels',
@@ -104,7 +109,7 @@ export function buildSchema(locale: Locale, route: Route = { page: 'home' }) {
         '@id': `${pageUrl}#article`,
         headline: article.title,
         description: article.metaDescription,
-        image: abs(stripBase(imageSet(article.image).src)),
+        image: absImage(article.image),
         datePublished: article.date,
         dateModified: article.date,
         inLanguage: localeInfo[locale].hreflang,
@@ -131,7 +136,7 @@ export function buildSchema(locale: Locale, route: Route = { page: 'home' }) {
         description: `${p.desc} ${p.spec}.`,
         category: 'Aluminium composite panel',
         material: 'Aluminium',
-        image: abs(`/images/product-${p.id}-840.webp`),
+        image: absImage(`product-${p.id}` as ImageName),
         brand: { '@type': 'Brand', name: site.name },
         manufacturer: { '@id': orgId },
       },

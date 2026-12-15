@@ -1,6 +1,8 @@
 // Single source of truth for company data (NAP: name, address, phone).
 // Used by the UI, the meta tags, JSON-LD, sitemap, robots.txt and llms.txt —
 // keep it accurate: search engines and AI assistants cross-check these facts.
+// With an API configured, the admin's "Sayt sozlamalari" replaces these values
+// (src/content/live.ts); they remain the fallback.
 
 export interface PostalAddress {
   street: string;
@@ -13,7 +15,17 @@ export interface PostalAddress {
 
 import type { Locale } from '../i18n';
 
-export type SocialId = 'instagram' | 'telegram' | 'facebook' | 'youtube' | 'whatsapp';
+export type SocialId = 'instagram' | 'telegram' | 'facebook' | 'youtube' | 'linkedin' | 'whatsapp';
+
+/** Names and display order. */
+export const socialLabels: Record<SocialId, string> = {
+  instagram: 'Instagram',
+  telegram: 'Telegram',
+  facebook: 'Facebook',
+  youtube: 'YouTube',
+  linkedin: 'LinkedIn',
+  whatsapp: 'WhatsApp',
+};
 
 // Contacts below are taken from the current alstar.uz site (header, /contact and
 // /branch pages), checked on 28 Nov 2026.
@@ -75,10 +87,10 @@ export const site = {
    * - projects: no confirmed count yet.
    */
   stats: {
-    years: 13,
+    years: 13 as number | null,
     facilityM2: null as number | null,
     projects: null as number | null,
-    team: 100,
+    team: 100 as number | null,
     exportCountries: 5,
     completedObjects: 100000,
     warrantyYears: 15,

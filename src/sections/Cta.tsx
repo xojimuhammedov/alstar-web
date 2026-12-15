@@ -57,15 +57,17 @@ export function Cta() {
             <small>{t.cta.emailLabel}</small>
             <a href={`mailto:${site.email}`}>{site.email}</a>
           </span>
-          <span>
-            <small>{t.cta.addressLabel}</small>
-            <a href={site.mapUrl} target="_blank" rel="noopener noreferrer" className="cta-map">
-              {site.addressText[locale]}
-              <span className="cta-map-link">
-                <MapPin size={13} strokeWidth={1.6} aria-hidden="true" /> {t.cta.mapLink}
-              </span>
-            </a>
-          </span>
+          {site.addressText[locale] && (
+            <span>
+              <small>{t.cta.addressLabel}</small>
+              <a href={site.mapUrl} target="_blank" rel="noopener noreferrer" className="cta-map">
+                {site.addressText[locale]}
+                <span className="cta-map-link">
+                  <MapPin size={13} strokeWidth={1.6} aria-hidden="true" /> {t.cta.mapLink}
+                </span>
+              </a>
+            </span>
+          )}
           <span>
             <small>{t.cta.branchLabel}</small>
             {site.branchText[locale]}

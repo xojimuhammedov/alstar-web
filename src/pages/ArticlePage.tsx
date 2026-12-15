@@ -3,14 +3,19 @@ import { PageHero } from '../components/PageHero';
 import { Arrow, Button, Img } from '../components/ui';
 import { articleBySlug, articles } from '../content/articles';
 import { useI18n } from '../i18n';
+import { useContentPending } from '../hooks/useLiveContent';
 import { anchorHref, pageHref } from '../routes';
 import { Cta } from '../sections/Cta';
-import { formatDate } from './ArticlesPage';
+import { ArticlesPage, formatDate } from './ArticlesPage';
 
 export function ArticlePage({ slug }: { slug: string }) {
   const { t, locale } = useI18n();
   const a = t.articles;
-  const article = articleBySlug(slug) ?? articles[0];
+  const pending = useContentPending();
+  const article = articleBySlug(slug);
+  // Written after the last build: it arrives with the API content. Gone: show the list.
+  if (!article) return pending ? <div className="page-pending" aria-busy="true" /> : <ArticlesPage />;
+
   const index = pageHref(locale, { page: 'articles' });
   const related = articles.filter((x) => x.slug !== article.slug).slice(0, 3);
   const toc = headingsOf(article.body);

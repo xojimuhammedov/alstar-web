@@ -17,6 +17,24 @@ npm run images     # assets-src/ dagi rasmlardan WebP o‘lchamlarini qayta yara
 
 Production domeni: `.env` faylida `VITE_SITE_URL=https://alstar.uz` (`.env.example` ga qarang).
 
+## Kontent qayerdan keladi
+
+`VITE_API_URL` berilganda sayt [alstar-backend](../alstar-backend) adminkasidagi ma'lumotni
+`GET /api/content/` dan oladi (`src/content/live.ts`):
+
+- **Build paytida** — tayyor HTML, meta teglar, JSON-LD, sitemap va `llms.txt` uchun. API javob
+  bermasa build ataylab to'xtaydi (eski versiya saytda qoladi).
+- **Brauzerda** — sahifa ochilgach. Adminkadagi tahrir yangi build'siz ko'rinadi (1 daqiqagacha kesh).
+  API ishlamasa sahifa build qilingan holida qoladi.
+
+Adminkadan: mahsulot kartalari, ranglar, loyihalar, foto devor, maqolalar, savol-javob, texnik
+bo'lim nomlari, kontaktlar, 4 ta asosiy raqam. Faqat kodda: sahifa sarlavhalari, 9 ta rang kartasi,
+texnik jadvallar, sertifikatlar, bo'yoq zavodi, o'rnatish qo'llanmasi, Qozog'iston filiali, WhatsApp,
+qo'shimcha raqamlar. `src/content`, `src/i18n`, `src/config/site.ts` dagi qiymatlar zaxira bo'lib qoladi.
+
+Rasm saytdagisi bilan bir xil bo'lsa (`image-hashes.json`), uning moslashuvchan nusxalari ishlatiladi;
+adminkada almashtirilgan rasm API manzilidan ko'rsatiladi.
+
 ## Nega SSG (pre-render)?
 
 Oddiy React SPA bo‘sh `<div id="root">` qaytaradi, va Google, Yandex, ChatGPT, Perplexity

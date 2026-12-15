@@ -6,8 +6,8 @@
   "description": "ALSTAR — premium aluminium composite panels. React + Vite with static pre-rendering for SEO.",
   "scripts": {
     "dev": "vite",
-    "images": "node scripts/optimize-images.mjs",
-    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs",
+    "images": "node scripts/optimize-images.mjs && node scripts/image-hashes.mjs",
+    "build": "node scripts/image-hashes.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs",
     "preview": "vite preview",
     "typecheck": "tsc -b"
   },

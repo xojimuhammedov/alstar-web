@@ -25,9 +25,11 @@ export function Footer() {
             </a>
           ))}
           <a href={`mailto:${site.email}`}>{site.email}</a>
-          <a href={site.mapUrl} target="_blank" rel="noopener noreferrer">
-            {site.addressText[locale]}
-          </a>
+          {site.addressText[locale] && (
+            <a href={site.mapUrl} target="_blank" rel="noopener noreferrer">
+              {site.addressText[locale]}
+            </a>
+          )}
           <SocialLinks label={t.cta.socialLabel} className="footer-social" />
         </address>
       </div>

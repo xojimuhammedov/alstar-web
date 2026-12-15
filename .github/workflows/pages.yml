@@ -32,6 +32,8 @@ jobs:
           VITE_BASE: /alstar-web/
           VITE_SITE_URL: https://xojimuhammedov.github.io/alstar-web
           VITE_NOINDEX: '1'
+          # The pages are built with the admin's content and refresh it in the browser.
+          VITE_API_URL: https://api.alstar.uz
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

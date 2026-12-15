@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { ContentPendingContext, useLiveContent } from './hooks/useLiveContent';
 import { useReveal } from './hooks/useReveal';
 import { getDictionary, I18nContext, type Locale } from './i18n';
 import { ArticlePage } from './pages/ArticlePage';
@@ -12,6 +14,7 @@ import { ProductsPage } from './pages/ProductsPage';
 import { TechnicalPage } from './pages/TechnicalPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { RouteContext, type Route } from './routes';
+import { pageMeta } from './seo/head';
 
 function Page({ route }: { route: Route }) {
   switch (route.page) {
@@ -38,21 +41,28 @@ function Page({ route }: { route: Route }) {
 
 export function App({ locale, route }: { locale: Locale; route: Route }) {
   const t = getDictionary(locale);
-  useReveal();
+  const { version, pending } = useLiveContent();
+  useReveal(version);
+  useEffect(() => {
+    // An article's title may have changed, or only be known now.
+    if (version) document.title = pageMeta(locale, route).title;
+  }, [version, locale, route]);
 
   return (
     <I18nContext.Provider value={{ locale, t }}>
-      <RouteContext.Provider value={route}>
-        <a className="skip-link" href="#main">
-          {t.nav.skip}
-        </a>
-        <Header />
-        <main id="main" tabIndex={-1}>
-          <span id="top" />
-          <Page route={route} />
-        </main>
-        <Footer />
-      </RouteContext.Provider>
+      <ContentPendingContext.Provider value={pending}>
+        <RouteContext.Provider value={route}>
+          <a className="skip-link" href="#main">
+            {t.nav.skip}
+          </a>
+          <Header />
+          <main id="main" tabIndex={-1}>
+            <span id="top" />
+            <Page route={route} />
+          </main>
+          <Footer />
+        </RouteContext.Provider>
+      </ContentPendingContext.Provider>
     </I18nContext.Provider>
   );
 }

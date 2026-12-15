@@ -2,12 +2,11 @@ import { Fragment } from 'react';
 import { PageHero } from '../components/PageHero';
 import { Arrow, Button, delay, Img } from '../components/ui';
 import type { ImageName } from '../config/images';
+import { productDot } from '../config/products';
 import { productsPage } from '../content/products';
 import { useI18n } from '../i18n';
 import { anchorHref } from '../routes';
 import { Cta } from '../sections/Cta';
-
-const dotClass: Record<string, string> = { pe: '', b1: 'yellow', a2: 'red' };
 
 /** Multi-line table cells ("a\nb") keep their line breaks. */
 const lines = (text: string) =>
@@ -38,7 +37,7 @@ export function ProductsPage() {
                 </div>
                 <div className="product-body">
                   <div className="product-type">
-                    <span className={`dot ${dotClass[item.id] ?? ''}`} aria-hidden="true" />
+                    <span className={`dot ${productDot[item.id] ?? ''}`} aria-hidden="true" />
                     {item.type}
                   </div>
                   <h2 className="product-name">{item.name}</h2>
@@ -68,7 +67,8 @@ export function ProductsPage() {
 
           <div className="product-details">
             {p.products.map((d) => {
-              const item = items.find((x) => x.id === d.id)!;
+              const item = items.find((x) => x.id === d.id);
+              if (!item) return null; // switched off in the admin
               return (
                 <article className="product-detail" id={d.id} key={d.id} aria-labelledby={`${d.id}-title`}>
                   <div className="product-detail-media">
@@ -76,7 +76,7 @@ export function ProductsPage() {
                   </div>
                   <div className="product-detail-body">
                     <div className="product-type">
-                      <span className={`dot ${dotClass[d.id] ?? ''}`} aria-hidden="true" />
+                      <span className={`dot ${productDot[d.id] ?? ''}`} aria-hidden="true" />
                       {d.standard}
                     </div>
                     <h3 id={`${d.id}-title`}>{item.name}</h3>

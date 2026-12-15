@@ -1,10 +1,21 @@
 import { Fragment, type ReactNode } from 'react';
+import { blocksOf, plainText, type Inline } from '../content/richText';
 
-/** `**bold**` → <strong>. */
-function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
-    part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : <Fragment key={i}>{part}</Fragment>,
-  );
+function inline(nodes: Inline[]): ReactNode[] {
+  return nodes.map((node, i) => {
+    if (typeof node === 'string') return <Fragment key={i}>{node}</Fragment>;
+    if (node.tag === 'br') return <br key={i} />;
+    if (node.tag === 'a') {
+      const external = /^https?:/i.test(node.href ?? '');
+      return (
+        <a key={i} href={node.href} {...(external && { target: '_blank', rel: 'noopener noreferrer' })}>
+          {inline(node.children)}
+        </a>
+      );
+    }
+    const Tag = node.tag;
+    return <Tag key={i}>{inline(node.children)}</Tag>;
+  });
 }
 
 const slugify = (s: string) =>
@@ -16,34 +27,41 @@ const slugify = (s: string) =>
 
 /** Headings of an article body, for the table of contents. */
 export const headingsOf = (body: string) =>
-  body
-    .split(/\n{2,}/)
-    .filter((b) => b.startsWith('## '))
-    .map((b) => ({ id: slugify(b.slice(3)), text: b.slice(3) }));
+  blocksOf(body).flatMap((b) => {
+    if (b.tag !== 'h2') return [];
+    const text = plainText(b.children);
+    return [{ id: slugify(text), text }];
+  });
 
-const isList = (block: string) => block.split('\n').every((line) => line.startsWith('- '));
-
-/** Renders the article body format: blank-line separated paragraphs, "## " sub-headings, "- " lists. */
+/** Renders an article body (see src/content/richText.ts for the two source formats). */
 export function ArticleBody({ body }: { body: string }) {
   return (
     <div className="prose">
-      {body.split(/\n{2,}/).map((block, i) =>
-        block.startsWith('## ') ? (
-          <h2 key={i} id={slugify(block.slice(3))}>
-            {block.slice(3)}
-          </h2>
-        ) : isList(block) ? (
-          <ul key={i}>
-            {block.split('\n').map((line, j) => (
-              <li key={j}>{inline(line.slice(2))}</li>
-            ))}
-          </ul>
-        ) : (
-          <p key={i} className={i === 0 ? 'lead' : undefined}>
-            {inline(block)}
-          </p>
-        ),
-      )}
+      {blocksOf(body).map((block, i) => {
+        if ('items' in block) {
+          const List = block.tag;
+          return (
+            <List key={i}>
+              {block.items.map((item, j) => (
+                <li key={j}>{inline(item)}</li>
+              ))}
+            </List>
+          );
+        }
+        if (block.tag === 'h2') {
+          return (
+            <h2 key={i} id={slugify(plainText(block.children))}>
+              {inline(block.children)}
+            </h2>
+          );
+        }
+        const Tag = block.tag;
+        return (
+          <Tag key={i} className={i === 0 && block.tag === 'p' ? 'lead' : undefined}>
+            {inline(block.children)}
+          </Tag>
+        );
+      })}
     </div>
   );
 }

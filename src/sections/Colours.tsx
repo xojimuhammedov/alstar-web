@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { Button, delay, Img, SectionHead } from '../components/ui';
-import { getJson, type FinishVariantDto } from '../config/api';
-import { cardToGroup, searchStatic } from '../content/colourCatalog';
-import manifest from '../config/image-manifest.json';
+import { cardToGroup, finishes, searchColours, type FinishVariant } from '../content/colourCatalog';
+import { contentVersion } from '../content/live';
 import type { ImageName } from '../config/images';
-import { useFinishes } from '../hooks/useFinishes';
 import { useI18n, type Dictionary, type Locale } from '../i18n';
 import { pageHref } from '../routes';
 
@@ -16,10 +14,9 @@ interface Card {
   name: string;
   sub: string;
   count: number | null;
-  image: string | null;
 }
 
-type Variant = FinishVariantDto & { finishName: string };
+type Variant = FinishVariant & { finishName: string };
 
 const fill = (template: string, values: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
@@ -37,48 +34,15 @@ function countLabel(c: Dictionary['colours'], locale: Locale, n: number) {
   return fill(c.countTemplate, { n, word });
 }
 
-/**
- * Server-side search (`/api/finish-variants/?search=`): matches the code, RAL and
- * the name in every language, so "мрамор" also finds marble on the uz/en page.
- * Returns the matching ids, or null while there is no query or no answer yet.
- */
-function useVariantSearch(query: string, locale: Locale, local: boolean) {
-  const [result, setResult] = useState<{ query: string; ids: Set<string> } | null>(null);
-  const q = query.trim();
-  const localResult = useMemo(() => (local && q ? { query: q, ids: searchStatic(q) } : null), [local, q]);
-
-  useEffect(() => {
-    if (!q || local) return;
-    const ctrl = new AbortController();
-    const timer = window.setTimeout(() => {
-      getJson<FinishVariantDto[]>(`/api/finish-variants/?lang=${locale}&search=${encodeURIComponent(q)}`, ctrl.signal)
-        .then((rows) => setResult({ query: q, ids: new Set(rows.map((r) => r.id)) }))
-        // On failure show nothing rather than a dimmed, unfiltered grid forever.
-        .catch(() => !ctrl.signal.aborted && setResult({ query: q, ids: new Set() }));
-    }, 220);
-    return () => {
-      window.clearTimeout(timer);
-      ctrl.abort();
-    };
-  }, [q, locale, local]);
-
-  if (local) return localResult;
-  return q && result ? result : null;
-}
-
 /** A finish card drawn as a standing panel with a floor reflection. */
 function PanelImage({ card, alt }: { card: Card; alt: string }) {
-  const bundled = `finish-${card.id}`;
-  const img = (decorative: boolean) =>
-    card.image ? (
-      <img src={card.image} alt={decorative ? '' : alt} width={911} height={502} loading="lazy" decoding="async" />
-    ) : bundled in manifest ? (
-      <Img
-        name={bundled as ImageName}
-        alt={decorative ? '' : alt}
-        sizes="(max-width: 760px) 50vw, (max-width: 1100px) 45vw, 300px"
-      />
-    ) : null; // A category added in the admin without a cover: plain panel.
+  const img = (decorative: boolean) => (
+    <Img
+      name={`finish-${card.id}` as ImageName}
+      alt={decorative ? '' : alt}
+      sizes="(max-width: 760px) 50vw, (max-width: 1100px) 45vw, 300px"
+    />
+  );
   return (
     <>
       <span className="finish-panel">{img(false)}</span>
@@ -93,15 +57,13 @@ function SwatchGrid({
   items,
   showFinish,
   altSuffix,
-  searching = false,
 }: {
   items: Variant[];
   showFinish: boolean;
   altSuffix: string;
-  searching?: boolean;
 }) {
   return (
-    <ul className={`swatch-grid${searching ? ' is-searching' : ''}`} role="list">
+    <ul className="swatch-grid" role="list">
       {items.map((v) => (
         <li className="swatch" key={v.id}>
           <div className="swatch-img">
@@ -120,18 +82,16 @@ function SwatchGrid({
 
 /**
  * Home-page colour section: finish cards that open the catalogue page (/ranglar/).
- * The nine cards are fixed design; the catalogue (bundled or from the API, same
- * group slugs) only supplies the colour counts.
+ * The nine cards are fixed design; the catalogue only supplies the colour counts.
  */
 export function Colours() {
   const { t, locale } = useI18n();
   const c = t.colours;
-  const finishes = useFinishes(locale);
+  const groups = finishes(locale);
   const page = pageHref(locale, { page: 'colours' });
   /** Which catalogue filter a finish card opens (mirror, sparkling and brush share one group). */
   const target = (cardId: string) => cardToGroup[cardId] ?? ALL;
-  const groupCount = (id: string) =>
-    finishes.status === 'ready' ? (finishes.data.find((f) => f.slug === id)?.variants_count ?? null) : null;
+  const groupCount = (id: string) => groups.find((f) => f.slug === id)?.variants.length ?? null;
 
   const cards: Card[] = c.items.map((i) => {
     const group = cardToGroup[i.id];
@@ -141,7 +101,6 @@ export function Colours() {
       sub: i.sub,
       // Mirror, sparkling and brush share one catalog page, so their cards show no count of their own.
       count: group && group !== 'special' ? groupCount(group) : null,
-      image: null,
     };
   });
 
@@ -181,11 +140,11 @@ export function Colours() {
 export function ColourCatalog() {
   const { t, locale } = useI18n();
   const c = t.colours;
-  const finishes = useFinishes(locale);
   const [filter, setFilter] = useState(ALL);
   const [query, setQuery] = useState('');
-  const isStatic = finishes.status === 'ready' && finishes.source === 'static';
-  const groups = finishes.status === 'ready' ? finishes.data : [];
+  const version = contentVersion();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const groups = useMemo(() => finishes(locale), [locale, version]);
 
   // Pick the group from the URL hash (and keep following it on back/forward).
   useEffect(() => {
@@ -207,77 +166,64 @@ export function ColourCatalog() {
 
   const variants: Variant[] = useMemo(
     () => groups.flatMap((f) => f.variants.map((v) => ({ ...v, finishName: f.name }))),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [finishes],
+    [groups],
   );
 
-  const search = useVariantSearch(query, locale, isStatic);
-  const searching = query.trim() !== '' && search?.query !== query.trim();
-  const filtered = variants.filter(
-    (v) => (filter === ALL || v.finish === filter) && (!query.trim() || !search || search.ids.has(v.id)),
-  );
+  const found = query.trim() ? searchColours(query) : null;
+  const filtered = variants.filter((v) => (filter === ALL || v.finish === filter) && (!found || found.has(v.id)));
   /** "All" without a search: every colour, group by group as in the printed catalog. */
   const grouped = filter === ALL && !query.trim();
 
-  const chips = [{ id: ALL, name: c.all, count: variants.length }, ...groups.map((f) => ({ id: f.slug, name: f.name, count: f.variants_count }))];
+  const chips = [{ id: ALL, name: c.all, count: variants.length }, ...groups.map((f) => ({ id: f.slug, name: f.name, count: f.variants.length }))];
 
   return (
     <div className="finish-catalog is-page" id="colour-catalog">
       <div className="catalog-head">
         <div className="chip-row" role="group" aria-label={c.filterLabel}>
-          {finishes.status === 'ready' &&
-            chips.map((chip) => (
-              <button type="button" key={chip.id} className="chip" aria-pressed={filter === chip.id} onClick={() => choose(chip.id)}>
-                {chip.name}
-                <span className="n">{chip.count}</span>
-              </button>
-            ))}
+          {chips.map((chip) => (
+            <button type="button" key={chip.id} className="chip" aria-pressed={filter === chip.id} onClick={() => choose(chip.id)}>
+              {chip.name}
+              <span className="n">{chip.count}</span>
+            </button>
+          ))}
         </div>
-        {finishes.status === 'ready' && (
-          <label className="catalog-search">
-            <Search size={16} aria-hidden="true" />
-            <span className="sr-only">{c.search}</span>
-            <input
-              type="search"
-              value={query}
-              placeholder={c.search}
-              onChange={(e) => setQuery(e.target.value)}
-              autoComplete="off"
-              spellCheck={false}
-            />
-            {query && (
-              <button type="button" className="catalog-clear" onClick={() => setQuery('')} aria-label={c.clear}>
-                <X size={14} aria-hidden="true" />
-              </button>
-            )}
-          </label>
-        )}
+        <label className="catalog-search">
+          <Search size={16} aria-hidden="true" />
+          <span className="sr-only">{c.search}</span>
+          <input
+            type="search"
+            value={query}
+            placeholder={c.search}
+            onChange={(e) => setQuery(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+          />
+          {query && (
+            <button type="button" className="catalog-clear" onClick={() => setQuery('')} aria-label={c.clear}>
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+        </label>
       </div>
 
-      {finishes.status === 'loading' && <p className="catalog-status">{c.loading}</p>}
+      <p className="sr-only" aria-live="polite">
+        {countLabel(c, locale, filtered.length)}
+      </p>
 
-      {finishes.status === 'ready' && (
-        <>
-          <p className="sr-only" aria-live="polite">
-            {countLabel(c, locale, filtered.length)}
-          </p>
-
-          {filtered.length === 0 && !searching ? (
-            <p className="catalog-status">{c.empty}</p>
-          ) : grouped ? (
-            groups.map((f) => (
-              <section className="catalog-group" key={f.slug} aria-label={f.name}>
-                <h2 className="catalog-group-title">
-                  {f.name}
-                  <span className="n">{countLabel(c, locale, f.variants_count)}</span>
-                </h2>
-                <SwatchGrid items={variants.filter((v) => v.finish === f.slug)} showFinish={false} altSuffix={c.altSuffix} />
-              </section>
-            ))
-          ) : (
-            <SwatchGrid items={filtered} showFinish={filter === ALL} altSuffix={c.altSuffix} searching={searching} />
-          )}
-        </>
+      {filtered.length === 0 ? (
+        <p className="catalog-status">{c.empty}</p>
+      ) : grouped ? (
+        groups.map((f) => (
+          <section className="catalog-group" key={f.slug} aria-label={f.name}>
+            <h2 className="catalog-group-title">
+              {f.name}
+              <span className="n">{countLabel(c, locale, f.variants.length)}</span>
+            </h2>
+            <SwatchGrid items={variants.filter((v) => v.finish === f.slug)} showFinish={false} altSuffix={c.altSuffix} />
+          </section>
+        ))
+      ) : (
+        <SwatchGrid items={filtered} showFinish={filter === ALL} altSuffix={c.altSuffix} />
       )}
     </div>
   );

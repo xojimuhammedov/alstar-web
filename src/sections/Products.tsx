@@ -1,10 +1,9 @@
 import { Arrow, Button, delay, Img, SectionHead } from '../components/ui';
 import type { ImageName } from '../config/images';
+import { productDot } from '../config/products';
 import { useI18n } from '../i18n';
 import { pageHref } from '../routes';
 import { CertificateStrip } from './Certificates';
-
-const dotClass: Record<string, string> = { pe: '', b1: 'yellow', a2: 'red' };
 
 export function Products() {
   const { t, locale } = useI18n();
@@ -37,7 +36,7 @@ export function Products() {
               </div>
               <div className="product-body">
                 <div className="product-type">
-                  <span className={`dot ${dotClass[p.id] ?? ''}`} aria-hidden="true" />
+                  <span className={`dot ${productDot[p.id] ?? ''}`} aria-hidden="true" />
                   {p.type}
                 </div>
                 <h3>{p.name}</h3>

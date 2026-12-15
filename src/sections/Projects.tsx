@@ -51,7 +51,7 @@ export function Projects() {
                   <div className="project-overlay">
                     <span className="project-index">{String(i + 1).padStart(2, '0')}</span>
                     <h3>{p.title[locale]}</h3>
-                    <small>{p.finish[locale]}</small>
+                    <small>{p.finish[locale] || p.location}</small>
                     <span className="project-view">
                       {t.projects.view} <Arrow />
                     </span>

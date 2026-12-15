@@ -1,17 +1,10 @@
 import { Arrow, Button, delay, Img, SectionHead } from '../components/ui';
 import { articles } from '../content/articles';
+import { articleSlug } from '../content/newsCards';
 import { useI18n } from '../i18n';
 import { pageHref } from '../routes';
 
-/** News cards → article slugs (article texts exist in Uzbek). */
-const slugFor: Record<string, string> = {
-  acp: 'alyuminiy-kompozit-panel-nima',
-  fire: 'pe-b1-a2-farqi',
-  granule: 'b1-granula-ishlab-chiqarish',
-  finish: 'fasad-qoplamasi-bino-qiyofasi',
-};
-
-const articleFor = (id: string) => articles.find((a) => a.slug === slugFor[id]) ?? articles[0];
+const articleFor = (id: string) => articles.find((a) => a.slug === articleSlug(id)) ?? articles[0];
 // Articles are Uzbek-only, so every language links to the Uzbek pages.
 const href = (id: string) => pageHref('uz', { page: 'article', slug: articleFor(id).slug });
 

@@ -2,8 +2,8 @@
 // draft sent by Otabek on 27 Nov 2026, pages 06–11). Order and grouping follow the
 // catalog page by page, as ALSTAR asked ("katalogdagi ketma-ketlik").
 //
-// The site shows this list whenever the content API is not configured or fails
-// (e.g. the GitHub Pages preview), so "Barcha ranglar" always works.
+// With an API configured, the admin's colours (Katalog bo'limlari, Ranglar) replace this
+// list (src/content/live.ts); it remains the fallback, so "Barcha ranglar" always works.
 // Swatches: public/colours/*.webp, cut from the PDF by
 // scripts/extract-catalog-swatches.py — re-run it when the final catalog arrives.
 // Exception: metallic-*.webp are the designer's own files (14 Dec 2026), so do not
@@ -12,7 +12,6 @@
 //
 // TODO(ALSTAR): ALS-050 is printed twice — glossy "Антрацитово-серый RAL 7016"
 // and marble "Мрамор США". One of the two codes is probably a typo.
-import type { FinishDto, FinishVariantDto } from '../config/api';
 import type { Locale } from '../i18n';
 import { withBase } from '../routes';
 
@@ -45,12 +44,16 @@ export const cardToGroup: Record<string, CatalogGroup | undefined> = {
   // exclusive: not in the catalog yet — opens the whole catalogue.
 };
 
-interface Colour {
+export interface Colour {
   code: string;
   ral?: string;
   /** Sub-type printed on the "Mirror · Sparkling · Brush" page. */
   kind?: string;
   name: Text;
+  /** Set for colours from the API; built-in ones are named after their group and code. */
+  slug?: string;
+  /** Path in public/ or an API address. */
+  image?: string | null;
 }
 
 const c = (code: string, ru: string, uz: string, en: string, ral?: string, kind?: string): Colour => ({
@@ -125,35 +128,47 @@ export const catalog: Record<CatalogGroup, Colour[]> = {
 
 const fileSlug = (code: string) => code.toLowerCase().replace(/[/.]/g, '-');
 
-/** The catalogue in the API's shape, so the colour section renders it the same way. */
-export function staticFinishes(locale: Locale): FinishDto[] {
-  return catalogGroups.map((g, gi) => {
-    const variants: FinishVariantDto[] = catalog[g.id].map((col, i) => ({
-      id: `${g.id}-${fileSlug(col.code)}`,
-      slug: `${g.id}-${fileSlug(col.code)}`,
-      finish: g.id,
-      code: col.code,
-      ral: col.ral ?? '',
-      kind: col.kind ?? '',
-      image: withBase(`colours/${g.id}-${fileSlug(col.code)}.webp`),
-      order: i,
-      name: col.name[locale],
-    }));
-    return {
-      id: g.id,
-      slug: g.id,
-      order: gi,
-      image: null,
-      name: g.name[locale],
-      featured: variants[0],
-      variants_count: variants.length,
-      variants,
-    };
-  });
+export interface FinishVariant {
+  id: string;
+  finish: string;
+  code: string;
+  ral: string;
+  kind: string;
+  image: string | null;
+  name: string;
 }
 
-/** Local search for the static catalogue: code, RAL and the name in every language. */
-export function searchStatic(query: string): Set<string> {
+export interface Finish {
+  slug: string;
+  name: string;
+  variants: FinishVariant[];
+}
+
+const colourSlug = (group: string, col: Colour) => col.slug ?? `${group}-${fileSlug(col.code)}`;
+
+/** The catalogue in one language, group by group. */
+export function finishes(locale: Locale): Finish[] {
+  return catalogGroups.map((g) => ({
+    slug: g.id,
+    name: g.name[locale],
+    variants: catalog[g.id].map((col) => {
+      const id = colourSlug(g.id, col);
+      const image = col.image === undefined ? `colours/${id}.webp` : col.image;
+      return {
+        id,
+        finish: g.id,
+        code: col.code,
+        ral: col.ral ?? '',
+        kind: col.kind ?? '',
+        image: image && !/^https?:/.test(image) ? withBase(image) : image,
+        name: col.name[locale],
+      };
+    }),
+  }));
+}
+
+/** Colour search: code, RAL and the name in every language, so "мрамор" also works on the uz page. */
+export function searchColours(query: string): Set<string> {
   const q = query.trim().toLowerCase().replace(/\s+/g, ' ');
   const ids = new Set<string>();
   for (const g of catalogGroups) {
@@ -161,9 +176,7 @@ export function searchStatic(query: string): Set<string> {
       const hay = [col.code, col.ral ?? '', col.kind ?? '', ...Object.values(col.name), ...Object.values(g.name)]
         .join(' ')
         .toLowerCase();
-      if (hay.includes(q) || hay.replace(/[-\s]/g, '').includes(q.replace(/[-\s]/g, ''))) {
-        ids.add(`${g.id}-${fileSlug(col.code)}`);
-      }
+      if (hay.includes(q) || hay.replace(/[-\s]/g, '').includes(q.replace(/[-\s]/g, ''))) ids.add(colourSlug(g.id, col));
     }
   }
   return ids;

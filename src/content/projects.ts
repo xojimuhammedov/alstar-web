@@ -2,8 +2,8 @@
 // Gallery sets: 01 = whole building (1600×1000), 02–03 = façade / ACP details (800×490).
 // Images: assets-src/gallery-<slug>-{1,2,3}.png → `npm run images`.
 //
-// More projects can be added from the admin panel (alstar-backend → Loyihalar):
-// the projects page loads them from the API after hydration (see useProjects).
+// With an API configured, the projects of the admin panel (alstar-backend → Loyihalar)
+// replace this list (src/content/live.ts); it remains the fallback.
 import type { ImageName } from '../config/images';
 import type { Locale } from '../i18n';
 
@@ -16,6 +16,10 @@ export interface Project {
   /** What the photos show — finishes / panel colours used. */
   finish: Text;
   nameToConfirm?: boolean;
+  /** From the admin: shown when `finish` is empty. */
+  location?: string;
+  /** Number of gallery photos (3 in the built-in sets). */
+  photos?: number;
 }
 
 export const projects: Project[] = [
@@ -122,7 +126,7 @@ export const projects: Project[] = [
   },
 ];
 
-export const galleryImage = (slug: string, n: 1 | 2 | 3) => `gallery-${slug}-${n}` as ImageName;
+export const galleryImage = (slug: string, n: number) => `gallery-${slug}-${n}` as ImageName;
 
 /**
  * "Obyektlardan lavhalar" — a photo wall of real site photos under the galleries.

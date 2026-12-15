@@ -1,10 +1,17 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './App';
+import type { ApiContent } from './config/api';
+import { applyContent } from './content/live';
 import { localeInfo } from './i18n';
 import { parseRoute } from './routes';
 import { pageMeta } from './seo/head';
 import './styles/global.css';
+
+// The page was built with admin content that differs from the built-in one: start from
+// the same content, or React would not recognise its own markup.
+const built = document.getElementById('site-content')?.textContent;
+if (built) applyContent(JSON.parse(built) as Partial<ApiContent>);
 
 const { locale, route } = parseRoute(window.location.pathname);
 const root = document.getElementById('root')!;
