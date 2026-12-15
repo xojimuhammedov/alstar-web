@@ -448,6 +448,22 @@
     "width": 1080,
     "height": 1080
   },
+  "series-metallic": {
+    "widths": [
+      640,
+      1104
+    ],
+    "width": 1104,
+    "height": 828
+  },
+  "series-mirror": {
+    "widths": [
+      640,
+      1086
+    ],
+    "width": 1086,
+    "height": 814
+  },
   "shot-a008": {
     "widths": [
       480,

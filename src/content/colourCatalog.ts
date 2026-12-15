@@ -6,6 +6,9 @@
 // (e.g. the GitHub Pages preview), so "Barcha ranglar" always works.
 // Swatches: public/colours/*.webp, cut from the PDF by
 // scripts/extract-catalog-swatches.py — re-run it when the final catalog arrives.
+// Exception: metallic-*.webp are the designer's own files (14 Dec 2026), so do not
+// overwrite them with PDF crops. He named the gold one ALS-048 (the old code);
+// in the catalog it is ALS-051, and ALS-048 is the matte "Слоновая кость".
 //
 // TODO(ALSTAR): ALS-050 is printed twice — glossy "Антрацитово-серый RAL 7016"
 // and marble "Мрамор США". One of the two codes is probably a typo.

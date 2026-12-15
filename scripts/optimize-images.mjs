@@ -24,6 +24,8 @@ const widthsFor = (name) => {
   if (name.startsWith('gallery-')) return [400, 800];
   // Projects page photo wall: real site photos, mostly portrait (1600×2400).
   if (name.startsWith('shot-')) return [480, 960, 1600];
+  // Colour-series card backgrounds (paint plant page), cropped to the card's 4:3.
+  if (name.startsWith('series-')) return [640, 1104];
   if (name.startsWith('article-')) return [240, 640, 1280];
   if (name.startsWith('cert-')) return [360, 720, 1100];
   if (name.startsWith('tech-')) return [256];

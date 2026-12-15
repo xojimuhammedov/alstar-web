@@ -44,14 +44,16 @@ export const ralColours: RalColour[] = [
  * compose the final ones. Until then: marble → Turkiston's grey stone-effect panels.
  * ALSTAR, 11 Dec: the wood swatch is the designer's sharper ALS-029 (Golden Oak).
  * ALSTAR, 14 Dec: there are no ALSTAR façades in metallic or mirror, so those two
- * backgrounds stay picked photos (to be replaced with Pinterest picks).
+ * backgrounds are the designer's picks (14–15 Dec): metallic = ALS-008 with the ALS-008
+ * swatch, mirror = ALS-026 to match the gold swatch. Not ALSTAR objects, so they
+ * must not go into `lifeGallery`.
  */
 export const series: { id: string; swatch: ImageName; example: ImageName }[] = [
   { id: 'solid', swatch: 'finish-matte', example: 'gallery-nyuport-g1-1' },
-  { id: 'metallic', swatch: 'finish-metallic', example: 'article-pvdf' },
+  { id: 'metallic', swatch: 'finish-metallic', example: 'series-metallic' },
   { id: 'wood', swatch: 'finish-wood', example: 'gallery-kumushkon-1' },
   { id: 'marble', swatch: 'finish-marble', example: 'gallery-turkiston-2' },
-  { id: 'mirror', swatch: 'finish-mirror', example: 'article-architecture' },
+  { id: 'mirror', swatch: 'finish-mirror', example: 'series-mirror' },
   { id: 'sparkling', swatch: 'finish-sparkling', example: 'gallery-pavilion-1' },
 ];
 
