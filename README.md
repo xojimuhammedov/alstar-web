@@ -29,7 +29,7 @@ Production domeni: `.env` faylida `VITE_SITE_URL=https://alstar.uz` (`.env.examp
 
 Adminkadan: mahsulot kartalari, ranglar, loyihalar, foto devor, maqolalar, savol-javob, texnik
 bo'lim nomlari va hujjatlari (katalog PDF), sertifikatlar, kontaktlar, 4 ta asosiy raqam. Faqat kodda: sahifa sarlavhalari, 9 ta rang kartasi,
-texnik jadvallar, bo'yoq zavodi, o'rnatish qo'llanmasi, Qozog'iston filiali, WhatsApp,
+texnik jadvallar, bo'yoq zavodi (`src/content/factoryText.ts`), o'rnatish qo'llanmasi, Qozog'iston filiali, WhatsApp,
 qo'shimcha raqamlar. `src/content`, `src/i18n`, `src/config/site.ts` dagi qiymatlar zaxira bo'lib qoladi.
 
 Rasm saytdagisi bilan bir xil bo'lsa (`image-hashes.json`), uning moslashuvchan nusxalari ishlatiladi;

@@ -2,6 +2,7 @@
 // search engines (ChatGPT, Perplexity, Gemini, Claude) unambiguous facts.
 import { site } from '../config/site';
 import { articleBySlug } from '../content/articles';
+import { factoryText } from '../content/factoryText';
 import { imageSet, type ImageName } from '../config/images';
 import { getDictionary, localeInfo, localePath, type Locale } from '../i18n';
 import { routePath, stripBase, type Route } from '../routes';
@@ -13,6 +14,17 @@ export const absImage = (name: ImageName) => {
   const src = imageSet(name).src ?? '';
   return /^https?:/.test(src) ? src : abs(stripBase(src));
 };
+
+const faqPage = (pageUrl: string, locale: Locale, items: { q: string; a: string }[]) => ({
+  '@type': 'FAQPage',
+  '@id': `${pageUrl}#faq`,
+  inLanguage: localeInfo[locale].hreflang,
+  mainEntity: items.map((item) => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: { '@type': 'Answer', text: item.a },
+  })),
+});
 
 export function buildSchema(locale: Locale, route: Route = { page: 'home' }) {
   const t = getDictionary(locale);
@@ -102,6 +114,24 @@ export function buildSchema(locale: Locale, route: Route = { page: 'home' }) {
       itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })),
     };
     const graph: object[] = [organization, website, { ...webpage, breadcrumb: { '@id': breadcrumb['@id'] } }, breadcrumb];
+    if (route.page === 'factory') {
+      const f = factoryText[locale];
+      graph.push(
+        {
+          '@type': 'Product',
+          '@id': `${pageUrl}#product`,
+          name: `${site.name} — ${f.coil}`,
+          description: f.intro,
+          category: 'Prepainted aluminium coil',
+          material: 'Aluminium',
+          image: absImage('why-facility'),
+          brand: { '@type': 'Brand', name: site.name },
+          manufacturer: { '@id': orgId },
+          additionalProperty: f.specs.rows.map(([name, value]) => ({ '@type': 'PropertyValue', name, value })),
+        },
+        faqPage(pageUrl, locale, f.faq.items),
+      );
+    }
     const article = route.page === 'article' ? articleBySlug(route.slug) : undefined;
     if (article) {
       graph.push({
@@ -143,16 +173,7 @@ export function buildSchema(locale: Locale, route: Route = { page: 'home' }) {
     })),
   };
 
-  const faq = {
-    '@type': 'FAQPage',
-    '@id': `${pageUrl}#faq`,
-    inLanguage: localeInfo[locale].hreflang,
-    mainEntity: t.faq.items.map((item) => ({
-      '@type': 'Question',
-      name: item.q,
-      acceptedAnswer: { '@type': 'Answer', text: item.a },
-    })),
-  };
+  const faq = faqPage(pageUrl, locale, t.faq.items);
 
   return { '@context': 'https://schema.org', '@graph': [organization, website, webpage, products, faq] };
 }

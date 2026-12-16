@@ -1,169 +1,62 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { Award, Boxes, CalendarClock, Factory, FlaskConical, Handshake, MapPin, Palette, SlidersHorizontal, Truck } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Coil, CoilSide, FacadePreview } from '../components/factory/Coil';
+import { ColourPicker } from '../components/factory/ColourPicker';
+import { Configurator } from '../components/factory/Configurator';
+import { AcpLayers, ApplicationArt, ArtDefs } from '../components/factory/Illustrations';
+import { emptyOrder, OrderForm, orderFrom, type OrderValues } from '../components/factory/OrderForm';
+import { paintText } from '../components/factory/spec';
 import { PageHero } from '../components/PageHero';
-import { Button, delay, Img } from '../components/ui';
-import { lifeGallery, ralColours, series, type RalColour } from '../content/factory';
+import { Button, delay, Img, SectionHead } from '../components/ui';
+import { site, telHref } from '../config/site';
+import { applicationIds, categories, coatings, defaultConfig, lifeGallery, ral, type Coating, type Config, type Paint } from '../content/factory';
+import { factoryText } from '../content/factoryText';
 import { prefersReducedMotion } from '../hooks/useScrollFrame';
 import { useI18n } from '../i18n';
-import { anchorHref } from '../routes';
-import { Cta } from '../sections/Cta';
-
-/** Light colours need dark text on top of them. */
-const isLight = (hex: string) => {
-  const n = parseInt(hex.slice(1), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150;
-};
 
 const heroCycle = ['RAL 7016', 'RAL 3020', 'RAL 9006', 'RAL 5015', 'RAL 1021', 'RAL 9016'];
+const silver = { hex: '#b9bec3' };
+const dot = (p: Paint) => ({ background: p.image ? `url("${p.image}") center / cover` : (p.hex ?? '#8d9196') });
 
-/** Face ring ellipse of the coil (the face is seen at an angle, so circles become ellipses). */
-const FACE = { cx: 196, cy: 214, rx: 104, ry: 168 };
-/** Depth of the coil: the back face sits up and to the right of the front face. */
-const DEPTH = { x: 168, y: -34 };
-
-/**
- * Aluminium coil in 3D (lying on its side) unrolling a painted strip.
- * Colour comes from the --coil custom property; the rings "spin" by moving their dashes.
- */
-function Coil({ label }: { label: string }) {
-  const { cx, cy, rx, ry } = FACE;
-  const bx = cx + DEPTH.x;
-  const by = cy + DEPTH.y;
-  const rings = Array.from({ length: 15 }, (_, i) => 50 + i * 8);
-  // Strip leaves the coil along its bottom edge and runs forward-right over the floor.
-  const p1 = { x: cx + 8, y: cy + ry - 4 };
-  const p2 = { x: bx + 4, y: by + ry - 2 };
-  const L = { x: 250, y: 46 };
-  const strip = `M${p1.x} ${p1.y} L${p2.x} ${p2.y} L${p2.x + L.x} ${p2.y + L.y} L${p1.x + L.x} ${p1.y + L.y} Z`;
-  return (
-    <svg className="coil" viewBox="0 0 660 470" role="img" aria-label={label}>
-      <defs>
-        <radialGradient id="coil-face" cx="42%" cy="36%" r="75%">
-          <stop offset="0" stopColor="#f1f2f3" />
-          <stop offset="0.5" stopColor="#a9abaf" />
-          <stop offset="1" stopColor="#56585c" />
-        </radialGradient>
-        <linearGradient id="coil-body-shade" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.45" />
-          <stop offset="0.28" stopColor="#fff" stopOpacity="0.08" />
-          <stop offset="0.7" stopColor="#000" stopOpacity="0.25" />
-          <stop offset="1" stopColor="#000" stopOpacity="0.6" />
-        </linearGradient>
-        <linearGradient id="coil-strip-shade" x1="0" y1="0" x2="1" y2="0.3">
-          <stop offset="0" stopColor="#000" stopOpacity="0.45" />
-          <stop offset="0.35" stopColor="#000" stopOpacity="0.1" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0.12" />
-        </linearGradient>
-        <linearGradient id="coil-shine" x1="0" x2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0.4" />
-          <stop offset="1" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-        <clipPath id="coil-strip-clip">
-          <path d={strip} />
-        </clipPath>
-      </defs>
-
-      {/* floor shadow */}
-      <ellipse cx={cx + 150} cy={cy + ry + 40} rx="250" ry="26" fill="#000" opacity="0.5" />
-
-      {/* unrolled strip on the floor */}
-      <g clipPath="url(#coil-strip-clip)">
-        <path className="coil-fill" d={strip} />
-        <path d={strip} fill="url(#coil-strip-shade)" />
-        <rect className="coil-shine" x="-160" y={p1.y - 60} width="160" height="160" fill="url(#coil-shine)" />
-      </g>
-      <path d={`M${p1.x + L.x} ${p1.y + L.y} L${p2.x + L.x} ${p2.y + L.y}`} stroke="rgba(255,255,255,.35)" strokeWidth="1.5" />
-
-      {/* cylinder body: back face + the painted outer wrap */}
-      <path
-        className="coil-fill"
-        d={`M${cx} ${cy - ry} L${bx} ${by - ry} A${rx} ${ry} 0 0 1 ${bx} ${by + ry} L${cx} ${cy + ry} Z`}
-      />
-      <path
-        d={`M${cx} ${cy - ry} L${bx} ${by - ry} A${rx} ${ry} 0 0 1 ${bx} ${by + ry} L${cx} ${cy + ry} Z`}
-        fill="url(#coil-body-shade)"
-      />
-      {/* wrap lines along the body */}
-      {[0.22, 0.5, 0.78].map((k) => (
-        <path
-          key={k}
-          d={`M${cx} ${cy - ry + 2 * ry * k} L${bx} ${by - ry + 2 * ry * k}`}
-          stroke="rgba(0,0,0,.18)"
-          strokeWidth="1"
-        />
-      ))}
-
-      {/* front face: rolled aluminium layers */}
-      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="url(#coil-face)" />
-      <ellipse className="coil-paint" cx={cx} cy={cy} rx={rx - 3} ry={ry - 5} fill="none" strokeWidth="9" />
-      <g className="coil-rings">
-        {rings.map((r, i) => (
-          <ellipse
-            key={r}
-            cx={cx}
-            cy={cy}
-            rx={(r * rx) / ry}
-            ry={r}
-            fill="none"
-            stroke="rgba(30,32,35,.3)"
-            strokeWidth="1"
-            strokeDasharray={i % 2 ? '170 26' : '118 30 32 16'}
-          />
-        ))}
-      </g>
-      {/* core */}
-      <ellipse cx={cx} cy={cy} rx={(44 * rx) / ry} ry="44" fill="#0b0c0d" />
-      <ellipse cx={cx} cy={cy} rx={(44 * rx) / ry} ry="44" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="2" />
-    </svg>
-  );
-}
-
-/** Simple façade elevation whose cladding panels take the selected RAL colour. */
-function FacadePreview({ colour, label }: { colour: RalColour; label: string }) {
-  const cols = 6;
-  const rows = 7;
-  const w = 64;
-  const h = 46;
-  return (
-    <svg className="facade" viewBox="0 0 420 380" role="img" aria-label={`${label}: ${colour.code}`} style={{ '--ral': colour.hex } as CSSProperties}>
-      <defs>
-        <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#5f7d94" />
-          <stop offset="0.5" stopColor="#1b2833" />
-          <stop offset="1" stopColor="#0d141a" />
-        </linearGradient>
-        <linearGradient id="panel-light" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.18" />
-          <stop offset="0.6" stopColor="#fff" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <rect x="0" y="0" width="420" height="380" fill="#16191c" />
-      {Array.from({ length: rows }).flatMap((_, r) =>
-        Array.from({ length: cols }).map((__, c) => {
-          const x = 18 + c * w;
-          const y = 14 + r * h;
-          // Window bands every other column on the middle rows.
-          const glass = r > 0 && r < rows - 1 && c % 2 === 1;
-          return (
-            <g key={`${r}-${c}`}>
-              <rect x={x} y={y} width={w - 4} height={h - 4} className={glass ? '' : 'facade-panel'} fill={glass ? 'url(#glass)' : undefined} />
-              {!glass && <rect x={x} y={y} width={w - 4} height={h - 4} fill="url(#panel-light)" />}
-            </g>
-          );
-        }),
-      )}
-      <rect x="0" y="340" width="420" height="40" fill="#0c0d0e" />
-    </svg>
-  );
-}
+/** Icons of the "Why ALSTAR" items, in the order of the texts. */
+const whyIcons = [Factory, SlidersHorizontal, CalendarClock, Boxes, Palette, FlaskConical, Truck, Handshake];
 
 export function FactoryPage() {
   const { t, locale } = useI18n();
-  const f = t.factory;
-  const [picked, setPicked] = useState<RalColour | null>(null);
+  const f = factoryText[locale];
+
+  // One configuration for the whole page: the colour section, the configurator, the coils
+  // and the order form all show the same choice.
+  const [config, setConfig] = useState<Config>(defaultConfig);
+  // Always the newest choice, so two quick clicks before a render do not undo each other.
+  const latest = useRef(config);
+  const [picked, setPicked] = useState(false);
+  const [attached, setAttached] = useState(false);
+  const [order, setOrder] = useState<OrderValues>(emptyOrder);
   const [cycle, setCycle] = useState(0);
-  const contact = anchorHref(locale, 'contact');
+
+  const fillOrder = (c: Config) => {
+    setOrder((o) => ({ ...o, ...orderFrom(c, f) }));
+    setAttached(true);
+  };
+  const update = (patch: Partial<Config>) => {
+    latest.current = { ...latest.current, ...patch };
+    setConfig(latest.current);
+    return latest.current;
+  };
+  const configure = (patch: Partial<Config>) => {
+    const next = update(patch);
+    if (patch.paint) setPicked(true);
+    fillOrder(next);
+  };
+  /** Colour section: only the colour is the visitor's choice, the rest are still defaults. */
+  const pickColour = (patch: Partial<Config>) => {
+    const next = update(patch);
+    setPicked(true);
+    if (attached) fillOrder(next);
+    else setOrder((o) => ({ ...o, colour: paintText(next.paint, f) }));
+  };
+  const chooseCoating = (coating: Coating) => configure({ coating });
 
   // The hero coil cycles through a few colours until the visitor picks one.
   useEffect(() => {
@@ -172,27 +65,29 @@ export function FactoryPage() {
     return () => window.clearInterval(id);
   }, [picked]);
 
-  const heroColour = picked ?? ralColours.find((c) => c.code === heroCycle[cycle])!;
-  const selected = picked ?? ralColours.find((c) => c.code === 'RAL 7016')!;
-  const groups = [...new Set(ralColours.map((c) => c.group))];
+  const { paint } = config;
+  const heroPaint = picked ? paint : ral(heroCycle[cycle]);
+  const example = categories.find((c) => c.id === paint.cat)?.example;
+  const categoryName = f.colours.categories[paint.cat];
 
   return (
-    <>
-      <PageHero kicker={f.kicker} title={f.name} intro={f.slogan} crumbs={[{ label: t.nav.factory }]}>
+    <div className="factory">
+      <ArtDefs />
+      <PageHero kicker={f.kicker} title={f.title} intro={f.intro} crumbs={[{ label: t.nav.factory }]}>
         <div className="factory-hero-actions">
-          <Button variant="red" href={contact}>
-            {f.primary}
+          <Button variant="red" href="#order">
+            {f.getQuote}
           </Button>
-          <Button href="#ral">{f.secondary}</Button>
+          <Button href="#configurator">{f.chooseProduct}</Button>
         </div>
         <div className="factory-hero-bg" aria-hidden="true">
           <Img name="why-facility" alt="" sizes="60vw" priority />
         </div>
-        <div className="factory-coil" style={{ '--coil': heroColour.hex } as CSSProperties}>
-          <Coil label={f.coil} />
+        <div className="factory-coil">
+          <Coil label={f.coil} paint={heroPaint} gloss={picked ? config.gloss : 40} animated />
           <span className="coil-tag">
-            <i style={{ background: heroColour.hex }} aria-hidden="true" />
-            {heroColour.code}
+            <i style={dot(heroPaint)} aria-hidden="true" />
+            {heroPaint.code}
           </span>
         </div>
       </PageHero>
@@ -200,59 +95,271 @@ export function FactoryPage() {
       <section className="section alt" aria-labelledby="factory-about">
         <div className="container factory-about">
           <div>
-            <p className="eyebrow">01 /</p>
-            <h2 className="title" id="factory-about">
-              {f.aboutTitle}
-            </h2>
-            {f.about.map((p, i) => (
-              <p className="factory-copy" key={i}>
+            <SectionHead index="01" title={f.about.title} titleId="factory-about" />
+            {f.about.paragraphs.map((p) => (
+              <p className="factory-copy" key={p}>
                 {p}
               </p>
             ))}
-            <dl className="factory-facts">
-              {f.facts.map((x) => (
-                <div key={x.label}>
-                  <dt>{x.label}</dt>
-                  <dd>{x.value}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
           <div className="media factory-photo reveal">
-            <Img name="why-facility" alt={f.aboutAlt} sizes="(max-width: 1100px) 100vw, 55vw" />
+            <Img name="why-facility" alt={f.about.photoAlt} sizes="(max-width: 1100px) 100vw, 55vw" />
+          </div>
+          <dl className="factory-facts">
+            {f.about.facts.map((x) => (
+              <div key={x.label}>
+                <dt>{x.label}</dt>
+                <dd>{x.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="factory-product">
+        <div className="container">
+          <SectionHead index="02" title={f.product.title} titleId="factory-product" />
+          <div className="product-about">
+            <div>
+              {f.product.paragraphs.map((p) => (
+                <p className="factory-copy" key={p}>
+                  {p}
+                </p>
+              ))}
+              <h3 className="sub-title">{f.product.featuresTitle}</h3>
+              <ul className="tick-list">
+                {f.product.features.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="product-views">
+              <figure className="view-main">
+                <Coil label={f.coil} paint={silver} gloss={60} />
+                <figcaption>{f.product.views.coil}</figcaption>
+              </figure>
+              <figure>
+                <CoilSide label={f.product.sideAlt} caption={`${f.product.inner}: ${f.specs.rows[6][1]}`} />
+                <figcaption>{f.product.views.side}</figcaption>
+              </figure>
+              <figure className="view-surface">
+                <Img name="finish-sparkling" alt={f.product.surfaceAlt} sizes="(max-width: 760px) 50vw, 300px" />
+                <figcaption>{f.product.views.surface}</figcaption>
+              </figure>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="factory-series">
+      <section className="section alt" aria-labelledby="factory-acp">
+        <div className="container acp-grid">
+          <div>
+            <SectionHead index="03" title={f.acp.title} titleId="factory-acp" />
+            {f.acp.paragraphs.map((p) => (
+              <p className="factory-copy" key={p}>
+                {p}
+              </p>
+            ))}
+          </div>
+          <div className="acp-figure">
+            <AcpLayers label={f.acp.layersAlt} />
+            <ol className="acp-list">
+              {f.acp.layers.map((l, i) => (
+                <li key={i} className={l.note ? 'is-aluminium' : undefined}>
+                  <span className="acp-num" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <span>
+                    {l.name}
+                    {l.note && (
+                      <small>
+                        {l.note} · {f.acp.highlight}
+                      </small>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="factory-applications">
         <div className="container">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">02 /</p>
-              <h2 className="title" id="factory-series">
-                {f.seriesTitle}
-              </h2>
-              <p className="small-copy section-intro">{f.seriesIntro}</p>
+          <SectionHead index="04" title={f.applications.title} titleId="factory-applications" intro={f.applications.intro} />
+          <ul className="app-grid">
+            {f.applications.items.map((x, i) => (
+              <li className="app-card reveal" key={x.title} style={delay((i % 5) * 60)}>
+                <ApplicationArt id={applicationIds[i]} label={x.title} />
+                <div>
+                  <span className="series-num">{String(i + 1).padStart(2, '0')}</span>
+                  <h3>{x.title}</h3>
+                  <p>{x.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section alt" aria-labelledby="factory-customers">
+        <div className="container customers-grid">
+          <div>
+            <SectionHead index="05" title={f.customers.title} titleId="factory-customers" />
+            <p className="factory-copy">{f.customers.text}</p>
+            <Button variant="red" href="#order" className="factory-cta">
+              {f.customers.cta}
+            </Button>
+          </div>
+          <div>
+            <h3 className="sub-title">{f.customers.listTitle}</h3>
+            <ul className="customers-list">
+              {f.customers.items.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="factory-coatings">
+        <div className="container">
+          <SectionHead index="06" title={f.coatings.title} titleId="factory-coatings" />
+          <div className="coating-grid">
+            {coatings.map((id) => {
+              const c = f.coatings.items[id];
+              const { rows } = f.coatings;
+              return (
+                <article className="coating-card" key={id}>
+                  <h3>
+                    {id} <small>{c.full}</small>
+                  </h3>
+                  <p>{c.text}</p>
+                  <dl>
+                    {(
+                      [
+                        [rows.type, id],
+                        [rows.thickness, c.thickness],
+                        [rows.use, c.use],
+                        [rows.uv, c.uv],
+                        [rows.gloss, c.gloss],
+                        [rows.benefits, c.benefits],
+                      ] as const
+                    ).map(([k, v]) => (
+                      <div key={k}>
+                        <dt>{k}</dt>
+                        <dd>{v}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  <a className="product-link" href="#configurator" onClick={() => chooseCoating(id)}>
+                    {f.coatings.choose}
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="section alt" id="ral" aria-labelledby="factory-ral">
+        <div className="container">
+          <SectionHead index="07" title={f.colours.title} titleId="factory-ral" intro={f.colours.text} />
+          <div className="ral-layout">
+            <ColourPicker texts={f.colours} paint={paint} onPick={pickColour} />
+            <div className="ral-preview">
+              <figure className="preview-coil">
+                <Coil label={`${f.coil}: ${paint.code}`} paint={paint} gloss={config.gloss} />
+                <figcaption>{f.colours.onCoil}</figcaption>
+              </figure>
+              <div className={`preview-row${example ? '' : ' is-single'}`}>
+                <figure>
+                  <FacadePreview paint={paint} label={f.colours.onFacade} />
+                  <figcaption>{f.colours.onFacade}</figcaption>
+                </figure>
+                {example && (
+                  <figure className="preview-life">
+                    <Img name={example} alt={f.colours.inLifeAlt.replace('{name}', categoryName)} sizes="(max-width: 1100px) 50vw, 320px" />
+                    <figcaption>
+                      {f.colours.inLife}: {categoryName}
+                    </figcaption>
+                  </figure>
+                )}
+              </div>
+              <div className="preview-selected">
+                <span
+                  className="ral-dot"
+                  style={dot(paint)}
+                  aria-hidden="true"
+                />
+                <span>
+                  <small>{f.colours.selected}</small>
+                  <strong aria-live="polite">{paintText(paint, f)}</strong>
+                </span>
+                <Button href="#configurator">{f.colours.configure}</Button>
+              </div>
+              <p className="ral-note">{f.colours.note}</p>
             </div>
           </div>
-          <ul className="series-grid">
-            {f.series.map((s, i) => {
-              const img = series.find((x) => x.id === s.id);
-              if (!img) return null;
+
+          <div className="life-block">
+            <h3 className="block-title">{f.colours.lifeTitle}</h3>
+            <p className="small-copy">{f.colours.lifeIntro}</p>
+            <div className="life-grid">
+              {lifeGallery.map((name, i) => (
+                <div className={`life-item life-${i + 1} reveal`} key={name} style={delay(i * 80)}>
+                  <Img name={name} alt={f.colours.lifeAlt} sizes="(max-width: 760px) 100vw, 50vw" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="parameters" aria-labelledby="factory-specs">
+        <div className="container specs-grid">
+          <SectionHead index="08" title={f.specs.title} titleId="factory-specs" />
+          <table className="spec-table coil-specs">
+            <thead>
+              <tr>
+                {f.specs.head.map((h) => (
+                  <th scope="col" key={h}>
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {f.specs.rows.map(([k, v]) => (
+                <tr key={k}>
+                  <th scope="row">{k}</th>
+                  <td>{v}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="section alt" id="configurator" aria-labelledby="factory-configurator">
+        <div className="container">
+          <SectionHead index="09" title={f.configurator.title} titleId="factory-configurator" intro={f.configurator.intro} />
+          <Configurator texts={f} config={config} onChange={configure} onQuote={() => fillOrder(latest.current)} />
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="factory-why">
+        <div className="container">
+          <SectionHead index="10" title={f.why.title} titleId="factory-why" />
+          <ul className="adv-grid">
+            {f.why.items.map((x, i) => {
+              const Icon = whyIcons[i] ?? Award;
               return (
-                <li className="series-card reveal" key={s.id} style={delay((i % 3) * 90)}>
-                  <div className="series-media">
-                    <Img name={img.example} alt={f.exampleAlt.replace('{name}', s.name)} sizes="(max-width: 760px) 100vw, 33vw" />
-                    <span className="series-life">{f.example}</span>
-                    <span className="series-swatch">
-                      <Img name={img.swatch} alt={f.swatchAlt.replace('{name}', s.name)} sizes="96px" />
-                    </span>
-                  </div>
-                  <div className="series-body">
-                    <span className="series-num">{String(i + 1).padStart(2, '0')}</span>
-                    <h3>{s.name}</h3>
-                    <p>{s.desc}</p>
-                  </div>
+                <li key={x.title}>
+                  <Icon size={26} strokeWidth={1.4} aria-hidden="true" />
+                  <h3>{x.title}</h3>
+                  <p>{x.text}</p>
                 </li>
               );
             })}
@@ -260,80 +367,75 @@ export function FactoryPage() {
         </div>
       </section>
 
-      <section className="section alt" id="ral" aria-labelledby="factory-ral">
+      <section className="section alt" aria-labelledby="factory-process">
         <div className="container">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">03 /</p>
-              <h2 className="title" id="factory-ral">
-                {f.ralTitle}
-              </h2>
-              <p className="small-copy section-intro">{f.ralIntro}</p>
-            </div>
-          </div>
-          <div className="ral-layout">
-            <div className="ral-groups" role="group" aria-label={f.ralTitle}>
-              {groups.map((g) => (
-                <div className="ral-group" key={g}>
-                  <h3>{f.ralGroups[g]}</h3>
-                  <ul>
-                    {ralColours
-                      .filter((c) => c.group === g)
-                      .map((c) => (
-                        <li key={c.code}>
-                          <button
-                            type="button"
-                            className="ral-chip"
-                            aria-pressed={selected.code === c.code}
-                            onClick={() => setPicked(c)}
-                            style={{ background: c.hex, color: isLight(c.hex) ? '#111' : '#fff' }}
-                          >
-                            {c.code.replace('RAL ', '')}
-                            <span className="sr-only"> — {c.code}</span>
-                          </button>
-                        </li>
-                      ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-            <figure className="ral-preview">
-              <FacadePreview colour={selected} label={f.preview} />
-              <figcaption>
-                <span className="ral-dot" style={{ background: selected.hex }} aria-hidden="true" />
-                <span>
-                  <small>{f.selected}</small>
-                  <strong aria-live="polite">{selected.code}</strong>
+          <SectionHead index="11" title={f.process.title} titleId="factory-process" />
+          <ol className="steps">
+            {f.process.steps.map((x, i) => (
+              <li key={x.title}>
+                <span className="step-num" aria-hidden="true">
+                  {i + 1}
                 </span>
-              </figcaption>
-              <p className="ral-note">{f.ralNote}</p>
-            </figure>
-          </div>
+                <h3>{x.title}</h3>
+                <p>{x.text}</p>
+              </li>
+            ))}
+          </ol>
+          <Button variant="red" href="#order" className="factory-cta">
+            {f.process.cta}
+          </Button>
         </div>
       </section>
 
-      <section className="section" aria-labelledby="factory-life">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">04 /</p>
-              <h2 className="title" id="factory-life">
-                {f.lifeTitle}
-              </h2>
-              <p className="small-copy section-intro">{f.lifeIntro}</p>
-            </div>
-          </div>
-          <div className="life-grid">
-            {lifeGallery.map((name, i) => (
-              <div className={`life-item life-${i + 1} reveal`} key={name} style={delay(i * 80)}>
-                <Img name={name} alt={f.lifeAlt} sizes="(max-width: 760px) 100vw, 50vw" />
-              </div>
+      <section className="section" aria-labelledby="factory-faq">
+        <div className="container faq-grid">
+          <SectionHead index="12" title={f.faq.title} titleId="factory-faq" />
+          <div className="faq-list">
+            {f.faq.items.map((item, i) => (
+              <details className="faq-item" key={item.q} open={i === 0}>
+                <summary>
+                  <h3>{item.q}</h3>
+                  <span className="faq-icon" aria-hidden="true" />
+                </summary>
+                <p>{item.a}</p>
+              </details>
             ))}
           </div>
         </div>
       </section>
 
-      <Cta />
-    </>
+      <section className="section alt" id="order" aria-labelledby="factory-order">
+        <div className="container order-grid">
+          <div>
+            <SectionHead index="13" title={f.order.title} titleId="factory-order" />
+            <p className="factory-copy">{f.order.text}</p>
+            <address className="order-contacts">
+              <small>{f.order.contactTitle}</small>
+              {site.phones.map((p) => (
+                <a key={p} href={telHref(p)}>
+                  {p}
+                </a>
+              ))}
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+              <a href={site.mapUrl} target="_blank" rel="noopener noreferrer" className="order-map">
+                <MapPin size={14} strokeWidth={1.6} aria-hidden="true" />
+                {site.addressText[locale]}
+              </a>
+            </address>
+          </div>
+          <OrderForm
+            texts={f}
+            values={order}
+            onChange={(patch) => setOrder((o) => ({ ...o, ...patch }))}
+            onReset={() => {
+              setOrder(emptyOrder);
+              setAttached(false);
+            }}
+            config={attached ? config : null}
+            onDetach={() => setAttached(false)}
+          />
+        </div>
+      </section>
+    </div>
   );
 }

@@ -1,17 +1,18 @@
-// Paint / coating plant page ("kraska zavodi"). Reference sites from ALSTAR:
-// albaililai.com and Liton — coil-coating manufacturers that show colour series
-// with real-life examples.
+// Coating plant page: data shared by the page, the configurator and the order form.
+// Texts in three languages: ./factoryText.ts. Source: Otabek's brief of 16 Dec 2026
+// (docs/otabek-talablar-16-dekabr.md).
 //
-// TODO(ALSTAR): Otabek will send the plant's official name, slogan, "About us"
-// text and plant photos. Until then the texts in i18n `factory.*` are neutral
-// working copy and the photos are existing ALSTAR images.
+// TODO(ALSTAR): the limits below and the specification table are a baseline — the plant's
+// specialists will confirm them. The designer is choosing original plant photos.
 import type { ImageName } from '../config/images';
+import type { Locale } from '../i18n';
+import { finishes } from './colourCatalog';
 
 /** RAL Classic colours (approximate sRGB values — screens never match a printed RAL card exactly). */
 export interface RalColour {
   code: string;
   hex: string;
-  /** i18n key group in `factory.ralGroups` */
+  /** key in `ralGroups` of the page texts */
   group: 'white' | 'grey' | 'dark' | 'red' | 'blue' | 'green' | 'yellow' | 'brown';
 }
 
@@ -39,23 +40,24 @@ export const ralColours: RalColour[] = [
 ];
 
 /**
- * Colour series: finish swatch + where it looks good in real life.
- * ALSTAR, 2 Dec: the backgrounds should be ALSTAR's own façades — their designer may
- * compose the final ones. Until then: marble → Turkiston's grey stone-effect panels.
- * ALSTAR, 11 Dec: the wood swatch is the designer's sharper ALS-029 (Golden Oak).
- * ALSTAR, 14 Dec: there are no ALSTAR façades in metallic or mirror, so those two
- * backgrounds are the designer's picks (14–15 Dec): metallic = ALS-008 with the ALS-008
- * swatch, mirror = ALS-026 to match the gold swatch. Not ALSTAR objects, so they
+ * Colour and texture categories, with a façade that shows each one in real life.
+ * ALSTAR, 2 Dec: only ALSTAR's own façades. Exceptions agreed on 14–15 Dec: there are no
+ * ALSTAR objects in metallic or mirror, so those two are the designer's pictures — they
  * must not go into `lifeGallery`.
  */
-export const series: { id: string; swatch: ImageName; example: ImageName }[] = [
-  { id: 'solid', swatch: 'finish-matte', example: 'gallery-nyuport-g1-1' },
-  { id: 'metallic', swatch: 'finish-metallic', example: 'series-metallic' },
-  { id: 'wood', swatch: 'finish-wood', example: 'gallery-kumushkon-1' },
-  { id: 'marble', swatch: 'finish-marble', example: 'gallery-turkiston-2' },
-  { id: 'mirror', swatch: 'finish-mirror', example: 'series-mirror' },
-  { id: 'sparkling', swatch: 'finish-sparkling', example: 'gallery-pavilion-1' },
-];
+export const categories = [
+  { id: 'ral', example: 'gallery-nyuport-g1-1' },
+  { id: 'matte', example: 'gallery-bodomzor-1' },
+  { id: 'glossy', example: 'gallery-oqtepa-lavash-1' },
+  { id: 'metallic', example: 'series-metallic' },
+  { id: 'wood', example: 'gallery-kumushkon-1' },
+  { id: 'marble', example: 'gallery-turkiston-2' },
+  { id: 'pearl', example: 'gallery-pavilion-1' },
+  { id: 'mirror', example: 'series-mirror' },
+  { id: 'custom', example: null },
+] as const satisfies readonly { id: string; example: ImageName | null }[];
+
+export type CategoryId = (typeof categories)[number]['id'];
 
 /** "In real life" gallery — only ALSTAR's own façades (ALSTAR, 2 Dec: no stock photos). */
 export const lifeGallery: ImageName[] = [
@@ -65,3 +67,97 @@ export const lifeGallery: ImageName[] = [
   'gallery-turkiston-1',
   'gallery-ornament-1',
 ];
+
+/** A chosen colour or texture. `code` is what goes into the specification. */
+export interface Paint {
+  cat: CategoryId;
+  id: string;
+  code: string;
+  name: string;
+  hex?: string;
+  image?: string;
+}
+
+export const ralPaint = (c: RalColour): Paint => ({ cat: 'ral', id: c.code, code: c.code, name: c.code, hex: c.hex });
+export const ral = (code: string) => ralPaint(ralColours.find((c) => c.code === code)!);
+
+/** Swatches of a category: the RAL chips or the matching part of the colour catalogue. */
+export function paintsOf(cat: CategoryId, locale: Locale): Paint[] {
+  if (cat === 'ral') return ralColours.map(ralPaint);
+  const kind = cat === 'pearl' ? /sparkling/i : cat === 'mirror' ? /mirror/i : null;
+  const group = finishes(locale).find((g) => g.slug === (kind ? 'special' : cat));
+  return (group?.variants ?? [])
+    .filter((v) => v.image && (!kind || kind.test(v.kind)))
+    .map((v) => ({ cat, id: v.id, code: v.ral || v.code, name: v.name, image: v.image! }));
+}
+
+export const applicationIds = [
+  'acp',
+  'roller',
+  'garage',
+  'roofing',
+  'ceiling',
+  'sandwich',
+  'facade',
+  'signage',
+  'appliance',
+  'furniture',
+] as const;
+export type ApplicationId = (typeof applicationIds)[number];
+
+export const coatings = ['PE', 'PVDF', 'FEVE'] as const;
+export type Coating = (typeof coatings)[number];
+export const alloys = ['AA1100 / 1xxx', '3003'] as const;
+export const films = [50, 70] as const;
+
+export const limits = {
+  thickness: { min: 0.1, max: 0.6, step: 0.01 },
+  width: { min: 1000, max: 1500, step: 10, standard: 1240 },
+  gloss: { min: 5, max: 90, step: 5 },
+  /** Minimum order and monthly capacity, tonnes. */
+  tonnes: { min: 3, max: 500 },
+} as const;
+
+export interface Config {
+  use: ApplicationId;
+  alloy: (typeof alloys)[number];
+  thickness: number;
+  width: number;
+  coating: Coating;
+  paint: Paint;
+  gloss: number;
+  film: (typeof films)[number];
+  antiScratch: boolean;
+  tonnes: number;
+}
+
+export const defaultConfig: Config = {
+  use: 'acp',
+  alloy: 'AA1100 / 1xxx',
+  thickness: 0.3,
+  width: limits.width.standard,
+  coating: 'PVDF',
+  paint: ral('RAL 7016'),
+  gloss: 30,
+  film: 50,
+  antiScratch: false,
+  tonnes: 5,
+};
+
+/** Typical gloss of a category, set when it is chosen; the buyer can still change it. */
+export const typicalGloss: Partial<Record<CategoryId, number>> = { matte: 20, glossy: 80, mirror: 90 };
+
+export type Notice = 'alloy' | 'custom' | 'volumeLow' | 'volumeHigh' | 'gloss' | 'glossPvdf' | 'outdoorPe';
+
+/** What has to be agreed individually, and advice on the coating. */
+export function noticesFor(c: Config): Notice[] {
+  const list: Notice[] = [];
+  if (c.alloy === '3003') list.push('alloy');
+  if (c.paint.cat === 'custom') list.push('custom');
+  if (c.tonnes < limits.tonnes.min) list.push('volumeLow');
+  if (c.tonnes > limits.tonnes.max) list.push('volumeHigh');
+  if ((c.paint.cat === 'matte' && c.gloss > 40) || (c.paint.cat === 'glossy' && c.gloss < 60)) list.push('gloss');
+  if (c.coating === 'PVDF' && c.gloss > 40) list.push('glossPvdf');
+  if (c.coating === 'PE' && (c.use === 'facade' || c.use === 'roofing')) list.push('outdoorPe');
+  return list;
+}

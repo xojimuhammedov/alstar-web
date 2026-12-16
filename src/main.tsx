@@ -7,6 +7,7 @@ import { localeInfo } from './i18n';
 import { parseRoute } from './routes';
 import { pageMeta } from './seo/head';
 import './styles/global.css';
+import './styles/factory.css';
 
 // The page was built with admin content that differs from the built-in one: start from
 // the same content, or React would not recognise its own markup.

@@ -2,6 +2,7 @@
 // build time (scripts/prerender.mjs), so crawlers get everything without JS.
 import { site } from '../config/site';
 import { articleBySlug } from '../content/articles';
+import { factoryText } from '../content/factoryText';
 import { installationGuide } from '../content/installation';
 import { productsPage } from '../content/products';
 import { technicalPage } from '../content/technical';
@@ -43,7 +44,7 @@ export function pageMeta(locale: Locale, route: Route): PageMeta {
     case 'projects':
       return { ...base, title: t.projects.page.metaTitle, description: t.projects.page.metaDescription };
     case 'factory':
-      return { ...base, title: t.factory.metaTitle, description: t.factory.metaDescription };
+      return { ...base, title: factoryText[locale].metaTitle, description: factoryText[locale].metaDescription };
     case 'articles':
       return { ...base, title: t.articles.metaTitle, description: t.articles.metaDescription };
     case 'article': {
@@ -70,11 +71,12 @@ export function renderHead(locale: Locale, route: Route): string {
   const { address, geo } = site;
   const placename = [address.city, 'Uzbekistan'].filter(Boolean).join(', ');
   const langs = locales.filter((l) => routeExists(l, route));
+  const keywords = route.page === 'home' ? t.meta.keywords : route.page === 'factory' ? factoryText[locale].keywords : '';
 
   const tags = [
     `<title>${esc(meta.title)}</title>`,
     `<meta name="description" content="${esc(meta.description)}">`,
-    ...(route.page === 'home' ? [`<meta name="keywords" content="${esc(t.meta.keywords)}">`] : []),
+    ...(keywords ? [`<meta name="keywords" content="${esc(keywords)}">`] : []),
     // Preview deploys (GitHub Pages) must not compete with the real domain in search.
     import.meta.env.VITE_NOINDEX === '1'
       ? `<meta name="robots" content="noindex, nofollow">`
