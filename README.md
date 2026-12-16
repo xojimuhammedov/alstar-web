@@ -28,12 +28,19 @@ Production domeni: `.env` faylida `VITE_SITE_URL=https://alstar.uz` (`.env.examp
   API ishlamasa sahifa build qilingan holida qoladi.
 
 Adminkadan: mahsulot kartalari, ranglar, loyihalar, foto devor, maqolalar, savol-javob, texnik
-bo'lim nomlari, kontaktlar, 4 ta asosiy raqam. Faqat kodda: sahifa sarlavhalari, 9 ta rang kartasi,
-texnik jadvallar, sertifikatlar, bo'yoq zavodi, o'rnatish qo'llanmasi, Qozog'iston filiali, WhatsApp,
+bo'lim nomlari va hujjatlari (katalog PDF), sertifikatlar, kontaktlar, 4 ta asosiy raqam. Faqat kodda: sahifa sarlavhalari, 9 ta rang kartasi,
+texnik jadvallar, bo'yoq zavodi, o'rnatish qo'llanmasi, Qozog'iston filiali, WhatsApp,
 qo'shimcha raqamlar. `src/content`, `src/i18n`, `src/config/site.ts` dagi qiymatlar zaxira bo'lib qoladi.
 
 Rasm saytdagisi bilan bir xil bo'lsa (`image-hashes.json`), uning moslashuvchan nusxalari ishlatiladi;
 adminkada almashtirilgan rasm API manzilidan ko'rsatiladi.
+
+Sertifikat muddati (`valid_until`) o'tsa, backend uni bermaydi va u saytdan o'zi yo'qoladi.
+"Yuklab olish" bo'limiga birinchi hujjat yuklangach, "Tez orada" qatori yashiriladi.
+
+**Arizalar.** "Bog'lanish / Narx / Namuna / Texnik savol" tugmalari forma ochadi
+(`src/sections/LeadDialog.tsx`) va `POST /api/leads/` ga yuboradi; adminkada "Arizalar" da
+ko'rinadi. `VITE_API_URL` bo'sh bo'lsa tugmalar `mailto:` ochadi.
 
 ## Nega SSG (pre-render)?
 

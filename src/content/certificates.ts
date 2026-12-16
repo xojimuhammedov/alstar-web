@@ -4,11 +4,15 @@
 //  - expired documents are NOT shown (ISO 9001 2024 → expired 12.07.2026,
 //    B1/A2 test protocol 2024 → expired 29.11.2024);
 //  - trademark patents go at the end.
+// With an API the admin's "Sertifikatlar" replaces this list (src/content/live.ts) and the
+// backend leaves out expired ones by itself; this list is the fallback and the seed.
 // Images: assets-src/cert-NN.png (first page of each PDF) → `npm run images`.
 import type { ImageName } from '../config/images';
 import type { Locale } from '../i18n';
+import type { DocumentFile } from './documents';
 
 type Text = Record<Locale, string>;
+
 
 export interface Certificate {
   id: string;
@@ -17,10 +21,24 @@ export interface Certificate {
   pages: number;
   title: Text;
   issuer: Text;
-  /** Validity as printed on the document (empty when the document has no term). */
-  valid: Text;
+  /** Last valid day, ISO date as printed on the document ('' = no term). */
+  validUntil: string;
+  /** Also listed under "Fire-safety documents" in the Technical center. */
+  fire: boolean;
+  /** Uploaded in the admin: the whole document. Built-in ones offer page 1 from public/docs/. */
+  file?: DocumentFile;
   kind: 'certificate' | 'document' | 'patent';
 }
+
+const until: Record<Locale, (date: string) => string> = {
+  uz: (date) => `${date}-yilgacha`,
+  ru: (date) => `до ${date}`,
+  en: (date) => `valid to ${date}`,
+};
+
+/** "29.08.2029-yilgacha"; '' for a document without a term. */
+export const validity = (c: Certificate, locale: Locale) =>
+  c.validUntil && until[locale](c.validUntil.split('-').reverse().join('.'));
 
 export const certificates: Certificate[] = [
   {
@@ -39,8 +57,8 @@ export const certificates: Certificate[] = [
       ru: 'НИИ пожарной безопасности МЧС РУз · протокол испытания № 64',
       en: 'Fire Safety Research Institute, Ministry of Emergencies · test report No. 64',
     },
-    // Printed term: valid until 11.03.2026 — shown as is, never as current.
-    valid: { uz: '11.03.2026-yilgacha', ru: 'до 11.03.2026', en: 'valid to 11.03.2026' },
+    validUntil: '2026-03-11',
+    fire: true,
   },
   {
     id: 'fire-ng-ru',
@@ -57,7 +75,8 @@ export const certificates: Certificate[] = [
       ru: 'Россия, ГОСТ Р 57270-2016 · № РОСС RU.32079.04СПБ1.ОС14.59713',
       en: 'Russia, GOST R 57270-2016 · No. ROSS RU.32079.04SPB1.OS14.59713',
     },
-    valid: { uz: '2029-yilgacha', ru: 'до 2029 г.', en: 'valid to 2029' },
+    validUntil: '2029-08-29',
+    fire: true,
   },
   {
     id: 'conformity',
@@ -70,7 +89,8 @@ export const certificates: Certificate[] = [
       ru: 'Национальная система сертификации РУз · № UZ.SMT-01-0098-29657',
       en: 'National Certification System of Uzbekistan · No. UZ.SMT-01-0098-29657',
     },
-    valid: { uz: '2029-yilgacha', ru: 'до 2029 г.', en: 'valid to 2029' },
+    validUntil: '2029-05-13',
+    fire: false,
   },
   {
     id: 'iso-9001',
@@ -83,7 +103,10 @@ export const certificates: Certificate[] = [
       ru: 'Система менеджмента качества · ASTRAIA Certification',
       en: 'Quality management system · ASTRAIA Certification',
     },
-    valid: { uz: '2027-yilgacha', ru: 'до 2027 г.', en: 'valid to 2027' },
+    // Issued until 12.07.2029, but each year counts only with that year's sticker; the
+    // scan has the 2026–2027 one.
+    validUntil: '2027-06-02',
+    fire: false,
   },
   {
     id: 'standard',
@@ -96,7 +119,8 @@ export const certificates: Certificate[] = [
       ru: 'Ts 24390170-001:2023 · Панели алюминиевые композитные. ТУ',
       en: 'Ts 24390170-001:2023 · Aluminium composite panels. Specifications',
     },
-    valid: { uz: '', ru: '', en: '' },
+    validUntil: '',
+    fire: false,
   },
   {
     id: 'registration-2025',
@@ -109,7 +133,8 @@ export const certificates: Certificate[] = [
       en: 'State registration certificate',
     },
     issuer: { uz: '«GOLDEN HAPPINESS» MChJ · 2025', ru: 'ООО «GOLDEN HAPPINESS» · 2025', en: 'GOLDEN HAPPINESS LLC · 2025' },
-    valid: { uz: '', ru: '', en: '' },
+    validUntil: '',
+    fire: false,
   },
   {
     id: 'registration',
@@ -126,7 +151,8 @@ export const certificates: Certificate[] = [
       ru: 'ООО «GOLDEN HAPPINESS» · Учтепинский район',
       en: 'GOLDEN HAPPINESS LLC · Uchtepa district',
     },
-    valid: { uz: '', ru: '', en: '' },
+    validUntil: '',
+    fire: false,
   },
   {
     id: 'trademark-alstar',
@@ -139,7 +165,8 @@ export const certificates: Certificate[] = [
       ru: 'Министерство юстиции РУз · № MGU 45892',
       en: 'Ministry of Justice of Uzbekistan · No. MGU 45892',
     },
-    valid: { uz: '2031-yilgacha', ru: 'до 2031 г.', en: 'valid to 2031' },
+    validUntil: '2031-09-27',
+    fire: false,
   },
   {
     id: 'trademark-45639',
@@ -152,7 +179,8 @@ export const certificates: Certificate[] = [
       ru: 'Министерство юстиции РУз · № MGU 45639',
       en: 'Ministry of Justice of Uzbekistan · No. MGU 45639',
     },
-    valid: { uz: '2031-yilgacha', ru: 'до 2031 г.', en: 'valid to 2031' },
+    validUntil: '2031-10-14',
+    fire: false,
   },
   {
     id: 'trademark-45642',
@@ -165,6 +193,7 @@ export const certificates: Certificate[] = [
       ru: 'Министерство юстиции РУз · № MGU 45642',
       en: 'Ministry of Justice of Uzbekistan · No. MGU 45642',
     },
-    valid: { uz: '2031-yilgacha', ru: 'до 2031 г.', en: 'valid to 2031' },
+    validUntil: '2031-10-14',
+    fire: false,
   },
 ];

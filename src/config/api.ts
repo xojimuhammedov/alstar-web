@@ -42,7 +42,22 @@ export interface ApiContent {
   shots: (Image & { id: string; project: string; is_wide: boolean })[];
   news: (Image & { slug: string; published_at: string } & Translated<'category' | 'title' | 'excerpt' | 'image_alt'> &
     Partial<Translated<'body'>>)[];
-  technical: ({ slug: string; icon: string | null; image_info?: ApiImage['info'] } & Translated<'title'>)[];
+  technical: ({
+    slug: string;
+    icon: string | null;
+    image_info?: ApiImage['info'];
+    documents: ({ id: string; file: string; file_size: number | null; language: string } & Translated<'title'>)[];
+  } & Translated<'title'>)[];
+  /** Only current ones: the backend leaves out expired certificates. */
+  certificates: (Image & {
+    slug: string;
+    kind: 'certificate' | 'document' | 'patent';
+    file: string | null;
+    file_size: number | null;
+    pages: number;
+    valid_until: string | null;
+    is_fire: boolean;
+  } & Translated<'title' | 'issuer'>)[];
   faq: Translated<'question' | 'answer'>[];
 }
 
@@ -50,4 +65,43 @@ export async function fetchContent(signal?: AbortSignal): Promise<ApiContent> {
   const res = await fetch(`${API_URL}/api/content/`, { signal, headers: { Accept: 'application/json' } });
   if (!res.ok) throw new Error(`${res.url}: ${res.status} ${res.statusText}`);
   return (await res.json()) as ApiContent;
+}
+
+/** A request from the contact form (`POST /api/leads/`). Product and finish are slugs. */
+export interface Lead {
+  type: 'general' | 'quote' | 'sample' | 'technical';
+  name: string;
+  phone: string;
+  email?: string;
+  company?: string;
+  product?: string;
+  finish?: string;
+  area_m2?: string;
+  message?: string;
+  language: string;
+  page_url: string;
+  /** Honeypot: people never see this field. */
+  website?: string;
+}
+
+export type LeadResult =
+  | { ok: true }
+  /** `fields`: names of the rejected fields (the server's own texts are Uzbek only). */
+  | { ok: false; reason: 'invalid' | 'limit' | 'failed'; fields: string[] };
+
+export async function sendLead(lead: Lead): Promise<LeadResult> {
+  try {
+    const res = await fetch(`${API_URL}/api/leads/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(lead),
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (res.ok) return { ok: true };
+    if (res.status === 429) return { ok: false, reason: 'limit', fields: [] };
+    if (res.status === 400) return { ok: false, reason: 'invalid', fields: Object.keys((await res.json()) as object) };
+  } catch (error) {
+    console.warn('The request was not sent.', error);
+  }
+  return { ok: false, reason: 'failed', fields: [] };
 }

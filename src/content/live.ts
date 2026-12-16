@@ -7,7 +7,7 @@
 //   - in the browser, so an edit in the admin shows without a new build (App.tsx).
 //
 // A section the API sends empty or broken keeps its built-in content. What the admin does
-// not manage (headings, product tables, certificates, factory, installation guide, the
+// not manage (headings, product tables, factory, installation guide, the
 // Kazakhstan branch, WhatsApp, the extra figures) always comes from the code.
 import { productDot } from '../config/products';
 import type { ApiContent } from '../config/api';
@@ -15,7 +15,9 @@ import { sameBundled, setApiPicture, type ApiImage } from '../config/images';
 import { site, socialLabels, type SocialId } from '../config/site';
 import { getDictionary, locales, type Dictionary, type Locale } from '../i18n';
 import { articles, type Article } from './articles';
+import { certificates, type Certificate } from './certificates';
 import { catalog, catalogGroups, type CatalogGroup, type Colour } from './colourCatalog';
+import { documents } from './documents';
 import { homeCardId } from './newsCards';
 import { projects, projectShots, type Project } from './projects';
 import { blocksOf } from './richText';
@@ -27,6 +29,9 @@ const replace = <T>(target: readonly T[], items: T[]) => {
 };
 
 const picture = (x: { image: ApiImage['url']; image_info?: ApiImage['info'] }): ApiImage => ({ url: x.image, info: x.image_info });
+
+/** The certificates in the code, whose first pages are in public/docs/. */
+const builtInCertificates = new Map(certificates.map((c) => [c.id, c]));
 
 /** `title` in every language; a missing translation shows the Uzbek text. */
 function text<K extends string>(row: Record<`${K}_${Locale}`, string>, key: K): Record<Locale, string> {
@@ -192,6 +197,46 @@ const sections: { [K in keyof ApiContent]: (data: ApiContent[K]) => void } = {
         rows.map((row) => ({ id: row.slug, title: text(row, 'title')[l] })) as Dictionary['technical']['items'],
       );
     }
+    // No built-in documents to fall back to: an empty list is a real answer here.
+    documents.splice(
+      0,
+      documents.length,
+      ...rows.flatMap((row) =>
+        row.documents.map((d) => ({
+          id: d.id,
+          section: row.slug,
+          title: text(d, 'title'),
+          language: d.language,
+          file: { url: d.file, size: d.file_size },
+        })),
+      ),
+    );
+  },
+
+  certificates(rows) {
+    const items = rows.map((row): Certificate => {
+      const old = builtInCertificates.get(row.slug);
+      const samePicture = old && sameBundled(old.image, row.image_info) === old.image;
+      // Without an uploaded file the download is page 1: our own copy while the picture is
+      // the same one, the admin's picture otherwise.
+      const file = row.file
+        ? { url: row.file, size: row.file_size }
+        : !samePicture && row.image
+          ? { url: row.image, size: null }
+          : undefined;
+      return {
+        id: row.slug,
+        image: setApiPicture(old?.image ?? `certificate-${row.slug}`, picture(row)),
+        pages: row.pages,
+        title: text(row, 'title'),
+        issuer: text(row, 'issuer'),
+        validUntil: row.valid_until ?? '',
+        fire: row.is_fire,
+        file,
+        kind: row.kind,
+      };
+    });
+    replace(certificates, items);
   },
 
   faq(rows) {

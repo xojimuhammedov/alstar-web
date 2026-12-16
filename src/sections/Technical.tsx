@@ -1,17 +1,19 @@
 import { Arrow, Button, delay, Img, SectionHead } from '../components/ui';
 import type { ImageName } from '../config/images';
+import { certificates } from '../content/certificates';
 import { defaultLocale, useI18n } from '../i18n';
 import { pageHref } from '../routes';
 
 export function Technical() {
   const { t, locale } = useI18n();
   const center = pageHref(locale, { page: 'technical' });
+  const fire = certificates.find((c) => c.fire);
   const href: Record<string, string> = {
     datasheets: `${center}#datasheets`,
     installation: locale === defaultLocale ? pageHref(locale, { page: 'installation' }) : `${center}#installation`,
     certificates: '#certificates',
-    // Opens the fire-safety certificate in the carousel below.
-    fire: '#cert-fire-b1',
+    // Opens the main fire-safety certificate in the carousel below.
+    fire: fire ? `#cert-${fire.id}` : `${center}#fire`,
     downloads: `${center}#downloads`,
   };
   return (

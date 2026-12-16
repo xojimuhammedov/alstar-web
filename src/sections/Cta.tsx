@@ -1,16 +1,27 @@
-import { useRef } from 'react';
-import { Button, Img } from '../components/ui';
+import { useRef, useState } from 'react';
+import { Arrow, Button, Img } from '../components/ui';
 import { MapPin } from 'lucide-react';
 import { SocialLinks } from '../components/SocialLinks';
+import { API_URL, type Lead } from '../config/api';
 import { site, telHref } from '../config/site';
 import { useScrollFrame } from '../hooks/useScrollFrame';
 import { useI18n } from '../i18n';
+import { LeadDialog } from './LeadDialog';
 
 const mailto = (subject: string) => `mailto:${site.email}?subject=${encodeURIComponent(`${site.name} — ${subject}`)}`;
 
 export function Cta() {
   const { t, locale } = useI18n();
+  const [lead, setLead] = useState<Lead['type']>('general');
+  const [open, setOpen] = useState(false);
   const bgRef = useRef<HTMLDivElement>(null);
+
+  const requests: { type: Lead['type']; label: string }[] = [
+    { type: 'general', label: t.cta.touch },
+    { type: 'quote', label: t.cta.quote },
+    { type: 'sample', label: t.cta.sample },
+    { type: 'technical', label: t.cta.technical },
+  ];
 
   useScrollFrame((reduced) => {
     const bg = bgRef.current;
@@ -31,19 +42,30 @@ export function Cta() {
           {t.cta.partnerBefore} <strong className="cta-brand">{site.name}</strong> {t.cta.partnerAfter}
         </p>
         <div className="cta-actions">
-          <Button variant="red" href={mailto(t.cta.touch)}>
-            {t.cta.touch}
-          </Button>
-          <Button href={mailto(t.cta.quote)} arrow={false}>
-            {t.cta.quote}
-          </Button>
-          <Button href={mailto(t.cta.sample)} arrow={false}>
-            {t.cta.sample}
-          </Button>
-          <Button href={mailto(t.cta.technical)} arrow={false}>
-            {t.cta.technical}
-          </Button>
+          {requests.map(({ type, label }) =>
+            // Without an API there is nowhere to send the form: open an email instead.
+            API_URL ? (
+              <button
+                type="button"
+                key={type}
+                className={`btn ${type === 'general' ? 'red' : ''}`.trim()}
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setLead(type);
+                  setOpen(true);
+                }}
+              >
+                {label}
+                {type === 'general' && <Arrow />}
+              </button>
+            ) : (
+              <Button key={type} variant={type === 'general' ? 'red' : 'outline'} href={mailto(label)} arrow={type === 'general'}>
+                {label}
+              </Button>
+            ),
+          )}
         </div>
+        <LeadDialog type={lead} title={requests.find((r) => r.type === lead)!.label} open={open} onOpenChange={setOpen} />
         <address className="cta-contacts">
           <span>
             <small>{t.cta.phoneLabel}</small>

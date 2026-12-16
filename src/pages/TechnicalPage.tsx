@@ -2,9 +2,10 @@ import { Download, FileText } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
 import { Arrow, Button, delay, Img } from '../components/ui';
 import type { ImageName } from '../config/images';
-import { certificates } from '../content/certificates';
+import { certificates, validity, type Certificate } from '../content/certificates';
+import { documents, fileMeta, type TechnicalDocument } from '../content/documents';
 import { productsPage } from '../content/products';
-import { certificateFile, fireCertificateIds, technicalPage } from '../content/technical';
+import { technicalPage } from '../content/technical';
 import { defaultLocale, useI18n } from '../i18n';
 import { pageHref, withBase } from '../routes';
 import { Certificates } from '../sections/Certificates';
@@ -12,13 +13,53 @@ import { Cta } from '../sections/Cta';
 
 const fireClass: Record<string, string> = { pe: '—', b1: 'B-s1, d0', a2: 'A2-s1, d0' };
 
+/** Link attributes of a certificate's download: the uploaded file, or page 1 from public/docs/. */
+const certificateLink = ({ id, file }: Certificate) =>
+  file ? fileLink(file.url) : { href: withBase(`docs/alstar-${id}.jpg`), download: true };
+
+/** Uploaded files live on the API's domain, where browsers ignore `download`: open a new tab. */
+const fileLink = (url: string) => ({ href: url, target: '_blank', rel: 'noopener noreferrer' });
+
+function DocumentRow({ doc }: { doc: TechnicalDocument }) {
+  const { locale } = useI18n();
+  return (
+    <li>
+      <a className="download-row" {...fileLink(doc.file.url)}>
+        <Download size={20} strokeWidth={1.4} aria-hidden="true" />
+        <span className="download-name">{doc.title[locale]}</span>
+        <span className="download-meta">
+          {[fileMeta(doc.file, locale), doc.language.toUpperCase()].filter(Boolean).join(' · ')}
+        </span>
+        <span className="sr-only">{technicalPage[locale].download}</span>
+        <Arrow />
+      </a>
+    </li>
+  );
+}
+
+/** Files uploaded to one section of the Technical center. */
+function SectionDocuments({ section }: { section: string }) {
+  const rows = documents.filter((d) => d.section === section);
+  if (!rows.length) return null;
+  return (
+    <ul className="download-list section-docs" role="list">
+      {rows.map((d) => (
+        <DocumentRow doc={d} key={d.id} />
+      ))}
+    </ul>
+  );
+}
+
 /** /texnik-markaz/ — datasheets, installation guide, certificates, fire documents and downloads. */
 export function TechnicalPage() {
   const { t, locale } = useI18n();
   const p = technicalPage[locale];
   const products = pageHref(locale, { page: 'products' });
   const guide = pageHref(defaultLocale, { page: 'installation' });
-  const fireDocs = certificates.filter((c) => fireCertificateIds.includes(c.id));
+  const fireDocs = certificates.filter((c) => c.fire);
+  // The files of this section first, then the ones shown in the sections above.
+  const inDownloads = (d: TechnicalDocument) => d.section === 'downloads';
+  const allDocuments = [...documents.filter(inDownloads), ...documents.filter((d) => !inDownloads(d))];
 
   return (
     <>
@@ -80,6 +121,7 @@ export function TechnicalPage() {
               );
             })}
           </ul>
+          <SectionDocuments section="datasheets" />
         </div>
       </section>
 
@@ -105,6 +147,9 @@ export function TechnicalPage() {
               </li>
             ))}
           </ol>
+        </div>
+        <div className="container">
+          <SectionDocuments section="installation" />
         </div>
       </section>
 
@@ -134,13 +179,13 @@ export function TechnicalPage() {
                   <h3>{c.title[locale]}</h3>
                   <p>
                     {c.issuer[locale]}
-                    {c.valid[locale] && ` · ${c.valid[locale]}`}
+                    {c.validUntil && ` · ${validity(c, locale)}`}
                   </p>
                   <div className="doc-actions">
                     <a className="doc-link" href={`#cert-${c.id}`}>
                       <FileText size={15} strokeWidth={1.6} aria-hidden="true" /> {p.open}
                     </a>
-                    <a className="doc-link" href={withBase(certificateFile(c.id))} download>
+                    <a className="doc-link" {...certificateLink(c)}>
                       <Download size={15} strokeWidth={1.6} aria-hidden="true" /> {p.download}
                     </a>
                   </div>
@@ -148,6 +193,7 @@ export function TechnicalPage() {
               </li>
             ))}
           </ul>
+          <SectionDocuments section="fire" />
         </div>
       </section>
 
@@ -175,33 +221,39 @@ export function TechnicalPage() {
                 <Arrow />
               </a>
             </li>
+            {allDocuments.map((d) => (
+              <DocumentRow doc={d} key={d.id} />
+            ))}
             {certificates.map((c) => (
               <li key={c.id}>
-                <a className="download-row" href={withBase(certificateFile(c.id))} download>
+                <a className="download-row" {...certificateLink(c)}>
                   <Download size={20} strokeWidth={1.4} aria-hidden="true" />
                   <span className="download-name">
                     {c.title[locale]}
                     <small>
                       {c.issuer[locale]}
-                      {c.valid[locale] && ` · ${c.valid[locale]}`}
+                      {c.validUntil && ` · ${validity(c, locale)}`}
                     </small>
                   </span>
-                  <span className="download-meta">{p.imageNote}</span>
+                  <span className="download-meta">{c.file ? fileMeta(c.file, locale) : p.imageNote}</span>
                   <span className="sr-only">{p.download}</span>
                   <Arrow />
                 </a>
               </li>
             ))}
-            <li>
-              <div className="download-row is-soon" aria-disabled="true">
-                <FileText size={20} strokeWidth={1.4} aria-hidden="true" />
-                <span className="download-name">
-                  {p.downloads.catalog}
-                  <small>{p.downloads.catalogSub}</small>
-                </span>
-                <span className="download-meta">{p.downloads.soon}</span>
-              </div>
-            </li>
+            {/* Announced until the admin uploads something to this section. */}
+            {!documents.some(inDownloads) && (
+              <li>
+                <div className="download-row is-soon" aria-disabled="true">
+                  <FileText size={20} strokeWidth={1.4} aria-hidden="true" />
+                  <span className="download-name">
+                    {p.downloads.catalog}
+                    <small>{p.downloads.catalogSub}</small>
+                  </span>
+                  <span className="download-meta">{p.downloads.soon}</span>
+                </div>
+              </li>
+            )}
           </ul>
         </div>
       </section>

@@ -2,16 +2,24 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { Img, SectionHead } from '../components/ui';
-import { certificates, type Certificate } from '../content/certificates';
+import { certificates, validity, type Certificate } from '../content/certificates';
+import { contentVersion } from '../content/live';
 import { prefersReducedMotion } from '../hooks/useScrollFrame';
 import { useI18n } from '../i18n';
 
 /** Slow enough to read each certificate (ALSTAR: "animatsiya juda tez o'tib ketadi"). Keep in sync with .cert-progress. */
 const AUTOPLAY_MS = 6500;
-const n = certificates.length;
+
+const indexOf = (id: string) => Math.max(0, certificates.findIndex((c) => c.id === id));
+/** Id of the certificate `step` places after the given one, around the ring. */
+const neighbour = (id: string, step: number) => {
+  const n = certificates.length;
+  return certificates[(indexOf(id) + step + n) % n].id;
+};
 
 /** Signed distance from the active slide, wrapped so the ring has no ends. */
 const offsetOf = (i: number, active: number) => {
+  const n = certificates.length;
   let o = (i - active + n) % n;
   if (o > n / 2) o -= n;
   return o;
@@ -34,7 +42,11 @@ const fill = (s: string, vars: Record<string, string | number>) =>
 export function Certificates({ index }: { index: string }) {
   const { t, locale } = useI18n();
   const c = t.certificates;
-  const [active, setActive] = useState(0);
+  // By id, not by index: the admin's list may replace the built-in one at any moment.
+  const [activeId, setActiveId] = useState(certificates[0].id);
+  const n = certificates.length;
+  const active = indexOf(activeId);
+  const version = contentVersion();
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -43,10 +55,11 @@ export function Certificates({ index }: { index: string }) {
   const drag = useRef<{ x: number; id: number } | null>(null);
   /** A swipe must not also count as a click on the card under the pointer. */
   const swiped = useRef(false);
+  /** The "#cert-<id>" that has been opened already. */
+  const openedHash = useRef('');
 
-  const go = useCallback((i: number) => setActive(((i % n) + n) % n), []);
-  const next = useCallback(() => setActive((a) => (a + 1) % n), []);
-  const prev = useCallback(() => setActive((a) => (a - 1 + n) % n), []);
+  const next = useCallback(() => setActiveId((id) => neighbour(id, 1)), []);
+  const prev = useCallback(() => setActiveId((id) => neighbour(id, -1)), []);
 
   // Reduced motion: no autoplay; the user moves through the certificates themselves.
   useEffect(() => {
@@ -56,10 +69,12 @@ export function Certificates({ index }: { index: string }) {
   // Deep link "#cert-<id>" (e.g. from the Technical center) opens that certificate.
   useEffect(() => {
     const openFromHash = () => {
-      const m = /^#cert-(.+)$/.exec(window.location.hash);
-      const i = m ? certificates.findIndex((x) => x.id === decodeURIComponent(m[1])) : -1;
-      if (i < 0) return;
-      setActive(i);
+      const { hash } = window.location;
+      const m = /^#cert-(.+)$/.exec(hash);
+      const cert = m && certificates.find((x) => x.id === decodeURIComponent(m[1]));
+      if (!cert || openedHash.current === hash) return;
+      openedHash.current = hash;
+      setActiveId(cert.id);
       setPlaying(false);
       // Scroll first: the dialog locks page scrolling while it is open.
       stageRef.current?.closest('section')?.scrollIntoView({ block: 'start' });
@@ -68,7 +83,8 @@ export function Certificates({ index }: { index: string }) {
     openFromHash();
     window.addEventListener('hashchange', openFromHash);
     return () => window.removeEventListener('hashchange', openFromHash);
-  }, []);
+    // Again with new content: the link may name a certificate only the admin has.
+  }, [version]);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -85,7 +101,7 @@ export function Certificates({ index }: { index: string }) {
       if (!document.hidden) next();
     }, AUTOPLAY_MS);
     return () => window.clearInterval(id);
-  }, [running, next, active]);
+  }, [running, next, activeId]);
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'ArrowRight') next();
@@ -110,6 +126,7 @@ export function Certificates({ index }: { index: string }) {
 
   const onOpenChange = (value: boolean) => {
     setOpen(value);
+    if (!value) openedHash.current = '';
     // Drop "#cert-<id>" on close so the same link opens the certificate again.
     if (!value && window.location.hash.startsWith('#cert-')) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -161,7 +178,7 @@ export function Certificates({ index }: { index: string }) {
                     type="button"
                     className="cert-card"
                     tabIndex={isActive ? 0 : -1}
-                    onClick={() => (isActive ? setOpen(true) : go(i))}
+                    onClick={() => (isActive ? setOpen(true) : setActiveId(cert.id))}
                     aria-label={`${isActive ? c.open : ''} ${cert.title[locale]}`.trim()}
                   >
                     <span className="cert-paper">
@@ -181,7 +198,7 @@ export function Certificates({ index }: { index: string }) {
             <h3>{current.title[locale]}</h3>
             <p>
               {current.issuer[locale]}
-              {current.valid[locale] && <span className="cert-valid"> · {current.valid[locale]}</span>}
+              {current.validUntil && <span className="cert-valid"> · {validity(current, locale)}</span>}
             </p>
           </div>
           <div className="cert-controls">
@@ -196,7 +213,7 @@ export function Certificates({ index }: { index: string }) {
                     className={i === active ? 'is-active' : ''}
                     aria-current={i === active ? 'true' : undefined}
                     aria-label={`${fill(c.slide, { n: i + 1, total: n })}: ${cert.title[locale]}`}
-                    onClick={() => go(i)}
+                    onClick={() => setActiveId(cert.id)}
                   >
                     {i === active && running && <span className="cert-progress" key={active} />}
                   </button>
@@ -255,7 +272,7 @@ function CertificateDialog({ cert, open, onOpenChange, onPrev, onNext }: DialogP
               <Dialog.Title className="lightbox-title">{cert.title[locale]}</Dialog.Title>
               <p className="lightbox-sub">
                 {cert.issuer[locale]}
-                {cert.valid[locale] && ` · ${cert.valid[locale]}`}
+                {cert.validUntil && ` · ${validity(cert, locale)}`}
                 {cert.pages > 1 && ` · ${fill(c.pages, { n: cert.pages })}`}
               </p>
             </div>
@@ -280,7 +297,7 @@ function CertificateDialog({ cert, open, onOpenChange, onPrev, onNext }: DialogP
 /** Compact trust row for the Products section — links to the full carousel. */
 export function CertificateStrip() {
   const { t, locale } = useI18n();
-  const featured = certificates.filter((x) => ['fire-b1', 'fire-ng-ru', 'iso-9001', 'conformity'].includes(x.id));
+  const featured = certificates.filter((x) => x.kind === 'certificate').slice(0, 4);
   return (
     <a className="cert-strip reveal" href="#certificates">
       <span className="cert-strip-thumbs" aria-hidden="true">

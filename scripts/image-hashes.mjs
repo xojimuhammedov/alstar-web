@@ -13,7 +13,7 @@ const hash = async (file) => createHash('md5').update(await readFile(path.join(r
 
 const hashes = {};
 for (const [name, { widths }] of Object.entries(manifest)) {
-  if (/^(product|gallery|shot|article|tech)-/.test(name)) hashes[name] = await hash(`images/${name}-${widths.at(-1)}.webp`);
+  if (/^(product|gallery|shot|article|tech|cert)-/.test(name)) hashes[name] = await hash(`images/${name}-${widths.at(-1)}.webp`);
 }
 for (const file of (await readdir(path.join(root, 'public/colours'))).sort()) {
   if (file.endsWith('.webp')) hashes[`colours/${file.slice(0, -5)}`] = await hash(`colours/${file}`);

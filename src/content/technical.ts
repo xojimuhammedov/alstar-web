@@ -3,12 +3,6 @@
 // fire-safety documents and downloads.
 import type { Locale } from '../i18n';
 
-/** Certificates that belong under "Fire-safety documents" (ids from content/certificates.ts). */
-export const fireCertificateIds = ['fire-b1', 'fire-ng-ru'];
-
-/** Download file of a certificate (first page, full resolution) — public/docs/. */
-export const certificateFile = (id: string) => `docs/alstar-${id}.jpg`;
-
 interface TechnicalPage {
   metaTitle: string;
   metaDescription: string;
