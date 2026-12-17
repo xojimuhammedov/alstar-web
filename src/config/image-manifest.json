@@ -168,15 +168,6 @@
     "width": 1200,
     "height": 638
   },
-  "factory-hero": {
-    "widths": [
-      828,
-      1280,
-      1672
-    ],
-    "width": 1672,
-    "height": 941
-  },
   "finish-brush": {
     "widths": [
       648,

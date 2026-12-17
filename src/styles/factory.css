@@ -23,7 +23,27 @@
 .factory-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .factory-hero-bg { position: absolute; inset: 0 0 0 38%; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%); mask-image: linear-gradient(90deg, transparent 0%, #000 45%); }
 .factory-hero-bg img { width: 100%; height: 100%; object-fit: cover; opacity: 0.42; filter: saturate(0.7); }
-.factory-coil { position: absolute; z-index: 0; right: max(24px, calc((100vw - 1360px) / 2)); bottom: 48px; width: min(38vw, 540px); filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55)); }
+.factory-coil { position: absolute; z-index: 0; right: max(24px, calc((100vw - 1360px) / 2)); bottom: 48px; width: min(38vw, 540px); aspect-ratio: 590 / 440; pointer-events: none; }
+.coil-fallback { filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55)); transition: opacity 0.6s var(--ease); }
+/* The WebGL coil draws over the SVG one, a little larger so its shadow has room. */
+.coil-stage { position: absolute; inset: -8% -6%; opacity: 0; transition: opacity 0.8s var(--ease); }
+.coil-stage canvas { display: block; width: 100%; height: 100%; }
+.factory-coil.is-3d .coil-fallback { opacity: 0; }
+.factory-coil.is-3d .coil-stage { opacity: 1; }
+.coil-leader { display: none; }
+
+/* Desktop: laid out as in the design. The photo is brighter and sits right, the coil
+   stands on its steel sheet and the RAL tag hangs off the coil on a thin line. */
+@media (min-width: 1101px) {
+  .factory-hero-bg { inset: 0 0 0 40%; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%); mask-image: linear-gradient(90deg, transparent 0%, #000 38%); }
+  .factory-hero-bg img { object-position: 76% 50%; opacity: 0.92; filter: saturate(0.8); }
+  .factory-coil { inset: 0; width: auto; aspect-ratio: auto; }
+  .coil-fallback { position: absolute; left: 56%; top: 24%; width: min(34vw, 560px); }
+  .coil-stage { inset: 0; }
+  .factory-coil.is-3d .coil-leader { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .coil-leader polyline { fill: none; stroke: rgba(255, 255, 255, 0.6); stroke-width: 1; }
+  .factory-coil.is-3d .coil-tag { right: auto; left: var(--tx); top: var(--ty); }
+}
 .coil-tag { position: absolute; right: 0; top: 2%; display: inline-flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid rgba(255, 255, 255, 0.2); background: rgba(8, 10, 11, 0.6); backdrop-filter: blur(10px); font-size: 11px; letter-spacing: 1.2px; }
 .coil-tag i { width: 14px; height: 14px; border-radius: 50%; background-size: cover; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); transition: background-color 1.2s var(--ease); }
 

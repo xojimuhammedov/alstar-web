@@ -1,6 +1,7 @@
 import { Award, Boxes, CalendarClock, Factory, FlaskConical, Handshake, MapPin, Palette, SlidersHorizontal, Truck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Coil, CoilSide, FacadePreview } from '../components/factory/Coil';
+import { HeroCoil } from '../components/factory/HeroCoil';
 import { ColourPicker } from '../components/factory/ColourPicker';
 import { Configurator } from '../components/factory/Configurator';
 import { AcpLayers, ApplicationArt, ArtDefs } from '../components/factory/Illustrations';
@@ -14,7 +15,7 @@ import { factoryText } from '../content/factoryText';
 import { prefersReducedMotion } from '../hooks/useScrollFrame';
 import { useI18n } from '../i18n';
 
-const heroCycle = ['RAL 7016', 'RAL 3020', 'RAL 9006', 'RAL 5015', 'RAL 1021', 'RAL 9016'];
+const heroCycle = ['RAL 9016', 'RAL 7016', 'RAL 3020', 'RAL 9006', 'RAL 5015', 'RAL 1021'];
 const silver = { hex: '#b9bec3' };
 const dot = (p: Paint) => ({ background: p.image ? `url("${p.image}") center / cover` : (p.hex ?? '#8d9196') });
 
@@ -81,15 +82,9 @@ export function FactoryPage() {
           <Button href="#configurator">{f.chooseProduct}</Button>
         </div>
         <div className="factory-hero-bg" aria-hidden="true">
-          <Img name="factory-hero" alt="" sizes="60vw" priority />
+          <Img name="why-facility" alt="" sizes="60vw" priority />
         </div>
-        <div className="factory-coil">
-          <Coil label={f.coil} paint={heroPaint} gloss={picked ? config.gloss : 40} animated />
-          <span className="coil-tag">
-            <i style={dot(heroPaint)} aria-hidden="true" />
-            {heroPaint.code}
-          </span>
-        </div>
+        <HeroCoil label={f.coil} paint={heroPaint} gloss={picked ? config.gloss : 40} dot={dot(heroPaint)} />
       </PageHero>
 
       <section className="section alt" aria-labelledby="factory-about">
