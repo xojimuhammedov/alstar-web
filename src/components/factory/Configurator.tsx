@@ -122,7 +122,7 @@ export function Configurator({ texts: f, config, onChange, onQuote }: Configurat
     <div className="cfg">
       {/* Phones and tablets: the result is below the controls, so a small copy stays in view. */}
       <div className="cfg-mini" aria-hidden="true">
-        <Coil label="" paint={config.paint} gloss={config.gloss} />
+        <Coil variant="configurator" label="" paint={config.paint} gloss={config.gloss} />
         <span>{specLine(config, f)}</span>
       </div>
       <div className="cfg-controls">
@@ -214,7 +214,7 @@ export function Configurator({ texts: f, config, onChange, onQuote }: Configurat
       </div>
 
       <div className="cfg-result">
-        <Coil label={`${f.coil}: ${config.paint.code}`} paint={config.paint} gloss={config.gloss} />
+        <Coil variant="configurator" label={`${f.coil}: ${config.paint.code}`} paint={config.paint} gloss={config.gloss} />
         <h3>{c.specTitle}</h3>
         <p className="cfg-line" aria-live="polite">
           {specLine(config, f)}

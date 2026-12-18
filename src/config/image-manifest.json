@@ -1,4 +1,84 @@
 {
+  "app-acp": {
+    "widths": [
+      360,
+      720
+    ],
+    "width": 1448,
+    "height": 1086
+  },
+  "app-appliance": {
+    "widths": [
+      360,
+      720
+    ],
+    "width": 1197,
+    "height": 1314
+  },
+  "app-ceiling": {
+    "widths": [
+      360,
+      720
+    ],
+    "width": 1448,
+    "height": 1086
+  },
+  "app-facade": {
+    "widths": [
+      360,
+      720
+    ],
+    "width": 1312,
+    "height": 1199
+  },
+  "app-furniture": {
+    "widths": [
+      360,
+      720
+    ],
+    "width": 1199,
+    "height": 1312
+  },
+  "app-garage": {
+    "widths": [
+      360,
+      720
+    ],
+    "width": 1230,
+    "height": 1278
+  },
+  "app-roller": {
+    "widths": [
+      360,
+      720
+    ],
+    "width": 1254,
+    "height": 1254
+  },
+  "app-roofing": {
+    "widths": [
+      360,
+      720
+    ],
+    "width": 1230,
+    "height": 1278
+  },
+  "app-sandwich": {
+    "widths": [
+      360,
+      720
+    ],
+    "width": 1198,
+    "height": 1313
+  },
+  "app-signage": {
+    "widths": [
+      360,
+      720
+    ],
+    "width": 1198,
+    "height": 1313
+  },
   "article-acp": {
     "widths": [
       240,
@@ -167,6 +247,54 @@
     ],
     "width": 1200,
     "height": 638
+  },
+  "factory-acp-layers": {
+    "widths": [
+      480,
+      960
+    ],
+    "width": 1201,
+    "height": 1309
+  },
+  "factory-coil-configurator": {
+    "widths": [
+      480,
+      960
+    ],
+    "width": 1122,
+    "height": 842
+  },
+  "factory-coil-preview": {
+    "widths": [
+      480,
+      960
+    ],
+    "width": 1448,
+    "height": 1086
+  },
+  "factory-coil-product": {
+    "widths": [
+      480,
+      960
+    ],
+    "width": 1448,
+    "height": 1086
+  },
+  "factory-coil-side": {
+    "widths": [
+      480,
+      960
+    ],
+    "width": 1447,
+    "height": 1087
+  },
+  "factory-facade-preview": {
+    "widths": [
+      480,
+      960
+    ],
+    "width": 1448,
+    "height": 1086
   },
   "finish-brush": {
     "widths": [

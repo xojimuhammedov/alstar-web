@@ -26,6 +26,10 @@ const widthsFor = (name) => {
   if (name.startsWith('shot-')) return [480, 960, 1600];
   // Colour-series card backgrounds (paint plant page), cropped to the card's 4:3.
   if (name.startsWith('series-')) return [640, 1104];
+  // Application cards (paint plant page): 5-col desktop, 3-col tablet, 124px mobile.
+  if (name.startsWith('app-')) return [360, 720];
+  // Coating plant page studio renders (coil views, ACP layers, colour & configurator previews).
+  if (name.startsWith('factory-')) return [480, 960];
   if (name.startsWith('article-')) return [240, 640, 1280];
   if (name.startsWith('cert-')) return [360, 720, 1100];
   if (name.startsWith('tech-')) return [256];

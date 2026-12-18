@@ -4,7 +4,7 @@ import { Coil, CoilSide, FacadePreview } from '../components/factory/Coil';
 import { HeroCoil } from '../components/factory/HeroCoil';
 import { ColourPicker } from '../components/factory/ColourPicker';
 import { Configurator } from '../components/factory/Configurator';
-import { AcpLayers, ApplicationArt, ArtDefs } from '../components/factory/Illustrations';
+import { AcpLayers, ApplicationArt } from '../components/factory/Illustrations';
 import { emptyOrder, OrderForm, orderFrom, type OrderValues } from '../components/factory/OrderForm';
 import { paintText } from '../components/factory/spec';
 import { PageHero } from '../components/PageHero';
@@ -16,7 +16,6 @@ import { prefersReducedMotion } from '../hooks/useScrollFrame';
 import { useI18n } from '../i18n';
 
 const heroCycle = ['RAL 9016', 'RAL 7016', 'RAL 3020', 'RAL 9006', 'RAL 5015', 'RAL 1021'];
-const silver = { hex: '#b9bec3' };
 const dot = (p: Paint) => ({ background: p.image ? `url("${p.image}") center / cover` : (p.hex ?? '#8d9196') });
 
 /** Icons of the "Why ALSTAR" items, in the order of the texts. */
@@ -73,7 +72,6 @@ export function FactoryPage() {
 
   return (
     <div className="factory">
-      <ArtDefs />
       <PageHero kicker={f.kicker} title={f.title} intro={f.intro} crumbs={[{ label: t.nav.factory }]}>
         <div className="factory-hero-actions">
           <Button variant="red" href="#order">
@@ -130,7 +128,7 @@ export function FactoryPage() {
             </div>
             <div className="product-views">
               <figure className="view-main">
-                <Coil label={f.coil} paint={silver} gloss={60} />
+                <Img name="factory-coil-product" alt={f.coil} className="product-coil" sizes="(max-width: 1100px) 100vw, 55vw" />
                 <figcaption>{f.product.views.coil}</figcaption>
               </figure>
               <figure>
@@ -265,7 +263,7 @@ export function FactoryPage() {
             <ColourPicker texts={f.colours} paint={paint} onPick={pickColour} />
             <div className="ral-preview">
               <figure className="preview-coil">
-                <Coil label={`${f.coil}: ${paint.code}`} paint={paint} gloss={config.gloss} />
+                <Coil variant="preview" label={`${f.coil}: ${paint.code}`} paint={paint} gloss={config.gloss} />
                 <figcaption>{f.colours.onCoil}</figcaption>
               </figure>
               <div className={`preview-row${example ? '' : ' is-single'}`}>
