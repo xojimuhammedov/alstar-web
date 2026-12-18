@@ -16,6 +16,8 @@ const manifestPath = path.join(root, 'src/config/image-manifest.json');
 const widthsFor = (name) => {
   if (name === 'hero-facade') return [828, 1280, 1672];
   if (name === 'why-facility') return [800, 1280, 1672];
+  // Coating plant page: real photos of the ALSTAR plant (hero background, About section).
+  if (name.startsWith('plant-')) return [800, 1280, 1672];
   if (name.startsWith('product-')) return [560, 840];
   if (name === 'cta-bg') return [1200];
   if (name.startsWith('finish-')) return [648, 911];

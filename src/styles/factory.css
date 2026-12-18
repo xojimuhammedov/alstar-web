@@ -76,15 +76,15 @@
 .tick-list { list-style: none; margin: 0; padding: 0; }
 .tick-list li { position: relative; padding: 11px 0 11px 26px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.5; color: #d9d8d5; }
 .tick-list li::before { content: ''; position: absolute; left: 2px; top: 16px; width: 11px; height: 6px; border: solid var(--red); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
-.product-views { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 20px; }
+/* Coil, then its end view below at full width: a wide black frame with the coil centred
+   (img and the SVG arrow both fit "contain", so the arrow stays on the inner diameter). */
+.product-views { display: grid; grid-template-columns: 1fr; gap: 24px; }
 .product-views > figure > img { display: block; width: 100%; height: auto; background: #0a0b0d; border: 1px solid var(--line); }
-.view-main { grid-column: 1 / -1; }
 .product-coil { aspect-ratio: 4 / 3; object-fit: cover; }
-.coil-side { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #07080a; border: 1px solid var(--line); }
-.coil-side img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.coil-side { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #060508; border: 1px solid var(--line); }
+.coil-side img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .coil-side-mark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .coil-side-cap { position: absolute; left: 8px; right: 8px; bottom: 8px; text-align: center; font-size: 11.5px; line-height: 1.2; color: #d9d8d5; text-shadow: 0 1px 6px #000; }
-.view-surface img { aspect-ratio: 4 / 3; object-fit: cover; }
 
 /* ---------- 03 ACP layers ---------- */
 .acp-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 72px; align-items: center; }
@@ -163,15 +163,6 @@
 .preview-selected strong { font-size: 20px; letter-spacing: -0.01em; }
 .ral-dot { flex: none; width: 38px; height: 38px; border-radius: 50%; background-size: cover; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
 .ral-note { margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: #97989b; }
-.life-block { margin-top: 88px; }
-.block-title { margin: 0 0 10px; font-size: 30px; letter-spacing: -0.02em; }
-.life-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 240px; gap: 14px; margin-top: 28px; }
-.life-item { overflow: hidden; border: 1px solid var(--line); }
-.life-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
-.life-item:hover img { transform: scale(1.04); }
-.life-1 { grid-column: span 2; grid-row: span 2; }
-.life-4 { grid-column: span 2; }
-.life-5 { grid-column: span 4; }
 
 /* ---------- 08 Specification ---------- */
 .specs-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 72px; align-items: start; }
@@ -318,9 +309,6 @@ textarea.field-input { height: auto; padding: 12px 14px; line-height: 1.5; resiz
   .steps { grid-template-columns: 1fr; gap: 0; }
   .steps li { padding: 8px 0 30px 64px; }
   .steps li::before { left: 20px; right: auto; top: 41px; bottom: 0; width: 1px; height: auto; }
-  .life-grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 200px; }
-  .life-4,
-  .life-5 { grid-column: span 2; grid-row: auto; }
 }
 
 @media (max-width: 760px) {
@@ -332,7 +320,7 @@ textarea.field-input { height: auto; padding: 12px 14px; line-height: 1.5; resiz
   .factory .section-head { margin-bottom: 30px; }
   .factory-facts div { padding: 20px 16px; }
   .factory-facts dd { font-size: clamp(18px, 5.4vw, 24px); }
-  .product-views { gap: 18px 12px; }
+  .product-views { gap: 18px; }
   .cfg-result .coil { width: calc(100% + 36px); margin: -18px -18px 16px; }
   .acp-figure { grid-template-columns: 1fr; }
   .app-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -352,10 +340,6 @@ textarea.field-input { height: auto; padding: 12px 14px; line-height: 1.5; resiz
   .colour-picker:not(.is-compact) .ral-chip { width: 100%; height: 48px; }
   .colour-picker:not(.is-compact) .paint-swatch { height: 60px; }
   .preview-selected .btn { width: 100%; }
-  .life-grid { grid-template-columns: 1fr; grid-auto-rows: 220px; }
-  .life-1,
-  .life-4,
-  .life-5 { grid-column: auto; grid-row: auto; }
 }
 
 @media (max-width: 430px) {
@@ -368,5 +352,4 @@ textarea.field-input { height: auto; padding: 12px 14px; line-height: 1.5; resiz
 @media (prefers-reduced-motion: reduce) {
   .coil.is-animated .coil-rings ellipse,
   .coil.is-animated .coil-shine { animation: none; }
-  .life-item img { transition: none; }
 }

@@ -211,7 +211,7 @@ export function Coil({ label, paint, gloss = 40, animated = false, variant }: Co
 export function CoilSide({ label, caption }: { label: string; caption: string }) {
   return (
     <div className="coil-side">
-      <Img name="factory-coil-side" alt={label} sizes="(max-width: 760px) 50vw, 300px" />
+      <Img name="factory-coil-side" alt={label} sizes="(max-width: 760px) 75vw, 440px" />
       <svg className="coil-side-mark" viewBox="0 0 1447 1087" aria-hidden="true">
         <path
           d="M566 528.5 H874 M594 504 L566 528.5 L594 553 M846 504 L874 528.5 L846 553"

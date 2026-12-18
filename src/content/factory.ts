@@ -42,8 +42,7 @@ export const ralColours: RalColour[] = [
 /**
  * Colour and texture categories, with a façade that shows each one in real life.
  * ALSTAR, 2 Dec: only ALSTAR's own façades. Exceptions agreed on 14–15 Dec: there are no
- * ALSTAR objects in metallic or mirror, so those two are the designer's pictures — they
- * must not go into `lifeGallery`.
+ * ALSTAR objects in metallic or mirror, so those two are the designer's pictures.
  */
 export const categories = [
   { id: 'ral', example: 'gallery-nyuport-g1-1' },
@@ -58,15 +57,6 @@ export const categories = [
 ] as const satisfies readonly { id: string; example: ImageName | null }[];
 
 export type CategoryId = (typeof categories)[number]['id'];
-
-/** "In real life" gallery — only ALSTAR's own façades (ALSTAR, 2 Dec: no stock photos). */
-export const lifeGallery: ImageName[] = [
-  'gallery-bodomzor-1',
-  'gallery-ornament-2',
-  'gallery-turkiston-3',
-  'gallery-turkiston-1',
-  'gallery-ornament-1',
-];
 
 /** A chosen colour or texture. `code` is what goes into the specification. */
 export interface Paint {

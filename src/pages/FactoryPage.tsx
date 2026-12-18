@@ -10,7 +10,7 @@ import { paintText } from '../components/factory/spec';
 import { PageHero } from '../components/PageHero';
 import { Button, delay, Img, SectionHead } from '../components/ui';
 import { site, telHref } from '../config/site';
-import { applicationIds, categories, coatings, defaultConfig, lifeGallery, ral, type Coating, type Config, type Paint } from '../content/factory';
+import { applicationIds, categories, coatings, defaultConfig, ral, type Coating, type Config, type Paint } from '../content/factory';
 import { factoryText } from '../content/factoryText';
 import { prefersReducedMotion } from '../hooks/useScrollFrame';
 import { useI18n } from '../i18n';
@@ -80,7 +80,7 @@ export function FactoryPage() {
           <Button href="#configurator">{f.chooseProduct}</Button>
         </div>
         <div className="factory-hero-bg" aria-hidden="true">
-          <Img name="why-facility" alt="" sizes="60vw" priority />
+          <Img name="plant-hero" alt="" sizes="60vw" priority />
         </div>
         <HeroCoil label={f.coil} paint={heroPaint} gloss={picked ? config.gloss : 40} dot={dot(heroPaint)} />
       </PageHero>
@@ -96,7 +96,7 @@ export function FactoryPage() {
             ))}
           </div>
           <div className="media factory-photo reveal">
-            <Img name="why-facility" alt={f.about.photoAlt} sizes="(max-width: 1100px) 100vw, 55vw" />
+            <Img name="plant-hall" alt={f.about.photoAlt} sizes="(max-width: 1100px) 100vw, 55vw" />
           </div>
           <dl className="factory-facts">
             {f.about.facts.map((x) => (
@@ -127,17 +127,13 @@ export function FactoryPage() {
               </ul>
             </div>
             <div className="product-views">
-              <figure className="view-main">
+              <figure>
                 <Img name="factory-coil-product" alt={f.coil} className="product-coil" sizes="(max-width: 1100px) 100vw, 55vw" />
                 <figcaption>{f.product.views.coil}</figcaption>
               </figure>
               <figure>
                 <CoilSide label={f.product.sideAlt} caption={`${f.product.inner}: ${f.specs.rows[6][1]}`} />
                 <figcaption>{f.product.views.side}</figcaption>
-              </figure>
-              <figure className="view-surface">
-                <Img name="finish-sparkling" alt={f.product.surfaceAlt} sizes="(max-width: 760px) 50vw, 300px" />
-                <figcaption>{f.product.views.surface}</figcaption>
               </figure>
             </div>
           </div>
@@ -293,18 +289,6 @@ export function FactoryPage() {
                 <Button href="#configurator">{f.colours.configure}</Button>
               </div>
               <p className="ral-note">{f.colours.note}</p>
-            </div>
-          </div>
-
-          <div className="life-block">
-            <h3 className="block-title">{f.colours.lifeTitle}</h3>
-            <p className="small-copy">{f.colours.lifeIntro}</p>
-            <div className="life-grid">
-              {lifeGallery.map((name, i) => (
-                <div className={`life-item life-${i + 1} reveal`} key={name} style={delay(i * 80)}>
-                  <Img name={name} alt={f.colours.lifeAlt} sizes="(max-width: 760px) 100vw, 50vw" />
-                </div>
-              ))}
             </div>
           </div>
         </div>

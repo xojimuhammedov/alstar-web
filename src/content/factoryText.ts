@@ -29,9 +29,8 @@ export interface FactoryText {
     paragraphs: string[];
     featuresTitle: string;
     features: string[];
-    views: { coil: string; side: string; surface: string };
+    views: { coil: string; side: string };
     sideAlt: string;
-    surfaceAlt: string;
     inner: string;
   };
   acp: { title: string; paragraphs: string[]; layersAlt: string; layers: { name: string; note?: string }[]; highlight: string };
@@ -60,9 +59,6 @@ export interface FactoryText {
     customLabel: string;
     customPlaceholder: string;
     custom: string;
-    lifeTitle: string;
-    lifeIntro: string;
-    lifeAlt: string;
     configure: string;
   };
   specs: { title: string; head: [string, string]; rows: [string, string][] };
@@ -147,7 +143,7 @@ const uz: FactoryText = {
       'Zavodimiz nafaqat ALSTAR kompozit panellari uchun, balki boshqa mahalliy va xorijiy ishlab chiqarish korxonalari uchun ham bo‘yalgan alyuminiy rulonlarni tayyorlash va ulgurji sotish imkoniyatiga ega.',
       'Mahsulotlar buyurtmachining ishlab chiqarish yo‘nalishi, texnik talablari, rang, tekstura, qalinlik va kenglik parametrlariga mos ravishda tayyorlanadi.',
     ],
-    photoAlt: 'ALSTAR ishlab chiqarish sexi: liniya va alyuminiy rulon',
+    photoAlt: 'ALSTAR zavodi: ishlab chiqarish sexi va liniya',
     facts: [
       { value: '500 tonna', label: 'Oylik ishlab chiqarish quvvati' },
       { value: '1500 mm', label: 'Maksimal rulon kengligi' },
@@ -171,9 +167,8 @@ const uz: FactoryText = {
       'Qoplama turiga qarab UV nurlari va atmosfera ta’siriga chidamlilik',
       'Sanoat uskunalarida qayta ishlashga qulaylik',
     ],
-    views: { coil: 'Rulon', side: 'Yon tomondan', surface: 'Qoplama yuzasi' },
+    views: { coil: 'Rulon', side: 'Yon tomondan' },
     sideAlt: 'Alyuminiy rulonning yon ko‘rinishi: ichki diametri 405 yoki 505 mm',
-    surfaceAlt: 'Sadafsimon qoplama yuzasining yaqindan ko‘rinishi',
     inner: 'Ichki diametr',
   },
   acp: {
@@ -306,9 +301,6 @@ const uz: FactoryText = {
     customLabel: 'RAL kodi yoki namuna tavsifi',
     customPlaceholder: 'Masalan: RAL 6027',
     custom: 'Individual rang',
-    lifeTitle: 'Ranglar hayotda',
-    lifeIntro: 'ALSTAR panellari bilan qoplangan fasad va interyerlar.',
-    lifeAlt: 'Binodagi ALSTAR panellari',
     configure: 'Shu rangda konfiguratsiya qilish',
   },
   specs: {
@@ -477,7 +469,7 @@ const ru: FactoryText = {
       'Мы выпускаем окрашенные алюминиевые рулоны не только для композитных панелей ALSTAR, но и для других местных и зарубежных производителей — с оптовыми поставками.',
       'Продукция изготавливается под направление производства заказчика, его технические требования, цвет, текстуру, толщину и ширину.',
     ],
-    photoAlt: 'Производственный цех ALSTAR: линия и алюминиевый рулон',
+    photoAlt: 'Завод ALSTAR: производственный цех и линия',
     facts: [
       { value: '500 тонн', label: 'Производственная мощность в месяц' },
       { value: '1500 мм', label: 'Максимальная ширина рулона' },
@@ -501,9 +493,8 @@ const ru: FactoryText = {
       'Стойкость к УФ-лучам и атмосферным воздействиям — в зависимости от типа покрытия',
       'Удобство обработки на промышленном оборудовании',
     ],
-    views: { coil: 'Рулон', side: 'Вид сбоку', surface: 'Поверхность покрытия' },
+    views: { coil: 'Рулон', side: 'Вид сбоку' },
     sideAlt: 'Алюминиевый рулон сбоку: внутренний диаметр 405 или 505 мм',
-    surfaceAlt: 'Поверхность перламутрового покрытия крупным планом',
     inner: 'Внутренний диаметр',
   },
   acp: {
@@ -636,9 +627,6 @@ const ru: FactoryText = {
     customLabel: 'Код RAL или описание образца',
     customPlaceholder: 'Например: RAL 6027',
     custom: 'Индивидуальный цвет',
-    lifeTitle: 'Цвета в жизни',
-    lifeIntro: 'Фасады и интерьеры с панелями ALSTAR.',
-    lifeAlt: 'Панели ALSTAR на здании',
     configure: 'Собрать заказ в этом цвете',
   },
   specs: {
@@ -807,7 +795,7 @@ const en: FactoryText = {
       'We make prepainted aluminium coil not only for ALSTAR composite panels but also for other manufacturers in Uzbekistan and abroad, and sell it wholesale.',
       'Every order is made to the customer’s line of production, technical requirements, colour, texture, thickness and width.',
     ],
-    photoAlt: 'ALSTAR production hall: the line and an aluminium coil',
+    photoAlt: 'ALSTAR plant: the production hall and line',
     facts: [
       { value: '500 t', label: 'Monthly production capacity' },
       { value: '1500 mm', label: 'Maximum coil width' },
@@ -831,9 +819,8 @@ const en: FactoryText = {
       'UV and weather resistance, depending on the coating',
       'Easy to process on industrial equipment',
     ],
-    views: { coil: 'Coil', side: 'Side view', surface: 'Coating surface' },
+    views: { coil: 'Coil', side: 'Side view' },
     sideAlt: 'Side view of an aluminium coil: inner diameter 405 or 505 mm',
-    surfaceAlt: 'Close-up of a pearlescent coating surface',
     inner: 'Inner diameter',
   },
   acp: {
@@ -966,9 +953,6 @@ const en: FactoryText = {
     customLabel: 'RAL code or sample description',
     customPlaceholder: 'For example: RAL 6027',
     custom: 'Custom colour',
-    lifeTitle: 'Colours in real life',
-    lifeIntro: 'Façades and interiors finished with ALSTAR panels.',
-    lifeAlt: 'ALSTAR panels on a building',
     configure: 'Configure in this colour',
   },
   specs: {
