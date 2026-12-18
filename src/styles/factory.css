@@ -30,12 +30,14 @@
 .factory-coil.is-3d .coil-fallback { opacity: 0; }
 .factory-coil.is-3d .coil-stage { opacity: 1; }
 .coil-leader { display: none; }
+/* TEMP (18 Dec): the turning coil is hidden while the hero shows the plant photo. Remove to bring it back. */
+.factory-coil { display: none !important; }
 
 /* Desktop: laid out as in the design. The photo is brighter and sits right, the coil
    stands on its steel sheet and the RAL tag hangs off the coil on a thin line. */
 @media (min-width: 1101px) {
   .factory-hero-bg { inset: 0 0 0 40%; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%); mask-image: linear-gradient(90deg, transparent 0%, #000 38%); }
-  .factory-hero-bg img { object-position: 76% 50%; opacity: 0.92; filter: saturate(0.8); }
+  .factory-hero-bg img { object-position: 50% 50%; opacity: 0.92; filter: saturate(0.8); }
   .factory-coil { inset: 0; width: auto; aspect-ratio: auto; }
   .coil-fallback { position: absolute; left: 56%; top: 24%; width: min(34vw, 560px); }
   .coil-stage { inset: 0; }
