@@ -80,7 +80,7 @@ export function FactoryPage() {
           <Button href="#configurator">{f.chooseProduct}</Button>
         </div>
         <div className="factory-hero-bg" aria-hidden="true">
-          <Img name="plant-hero" alt="" sizes="60vw" priority />
+          <Img name="why-facility" alt="" sizes="60vw" priority />
         </div>
         <HeroCoil label={f.coil} paint={heroPaint} gloss={picked ? config.gloss : 40} dot={dot(heroPaint)} />
       </PageHero>
