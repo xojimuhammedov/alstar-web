@@ -552,15 +552,6 @@
     "width": 1784,
     "height": 882
   },
-  "plant-hall": {
-    "widths": [
-      800,
-      1280,
-      1672
-    ],
-    "width": 2000,
-    "height": 1125
-  },
   "plant-hero": {
     "widths": [
       800,
@@ -569,6 +560,15 @@
     ],
     "width": 1672,
     "height": 941
+  },
+  "plant-workshop": {
+    "widths": [
+      800,
+      1280,
+      1672
+    ],
+    "width": 2000,
+    "height": 1125
   },
   "product-a2": {
     "widths": [
