@@ -96,7 +96,7 @@ export function FactoryPage() {
             ))}
           </div>
           <div className="media factory-photo reveal">
-            <Img name="plant-workshop" alt={f.about.photoAlt} sizes="(max-width: 1100px) 100vw, 55vw" />
+            <Img name="plant-floor" alt={f.about.photoAlt} sizes="(max-width: 1100px) 100vw, 55vw" />
           </div>
           <dl className="factory-facts">
             {f.about.facts.map((x) => (

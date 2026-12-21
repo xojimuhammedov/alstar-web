@@ -561,14 +561,12 @@
     "width": 1672,
     "height": 941
   },
-  "plant-workshop": {
+  "plant-floor": {
     "widths": [
-      800,
-      1280,
-      1672
+      800
     ],
-    "width": 2000,
-    "height": 1125
+    "width": 800,
+    "height": 490
   },
   "product-a2": {
     "widths": [
