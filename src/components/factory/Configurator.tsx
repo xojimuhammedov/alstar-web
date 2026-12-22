@@ -1,6 +1,6 @@
 import { AlertTriangle, Check, Copy, Lightbulb } from 'lucide-react';
 import { useId, useState, type ReactNode } from 'react';
-import { alloys, applicationIds, coatings, films, limits, noticesFor, type Config } from '../../content/factory';
+import { alloys, applicationIds, coatingOptions, films, limits, noticesFor, type Config } from '../../content/factory';
 import type { FactoryText } from '../../content/factoryText';
 import { Arrow } from '../ui';
 import { Coil } from './Coil';
@@ -30,11 +30,13 @@ function Choice<T extends string | number | boolean>({
   options,
   value,
   onChange,
+  children,
 }: {
   legend: string;
   options: { value: T; label: string }[];
   value: T;
   onChange: (v: T) => void;
+  children?: ReactNode;
 }) {
   return (
     <fieldset className="cfg-field">
@@ -46,6 +48,7 @@ function Choice<T extends string | number | boolean>({
           </button>
         ))}
       </div>
+      {children}
     </fieldset>
   );
 }
@@ -161,10 +164,24 @@ export function Configurator({ texts: f, config, onChange, onQuote }: Configurat
         </Range>
         <Choice
           legend={c.fields.coating}
-          options={coatings.map((x) => ({ value: x, label: x }))}
+          options={coatingOptions.map((x) => ({ value: x, label: c.coatingOptions[x] }))}
           value={config.coating}
           onChange={(coating) => onChange({ coating })}
-        />
+        >
+          {config.coating === 'custom' && (
+            <div className="cfg-custom">
+              <label htmlFor={`${id}-coating`}>{c.coatingName}</label>
+              <input
+                id={`${id}-coating`}
+                className="field-input"
+                value={config.coatingName}
+                maxLength={60}
+                placeholder={c.coatingNamePlaceholder}
+                onChange={(e) => onChange({ coatingName: e.target.value })}
+              />
+            </div>
+          )}
+        </Choice>
         <Range
           label={c.fields.gloss}
           output={`${config.gloss} GU`}

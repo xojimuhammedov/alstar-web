@@ -2,10 +2,10 @@ import { CircleCheck, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type FormEvent, type HTMLAttributes, type ReactNode } from 'react';
 import { API_URL, sendLead, type Lead } from '../../config/api';
 import { site } from '../../config/site';
-import { coatings, type Config } from '../../content/factory';
+import { coatingOptions, type CoatingOption, type Config } from '../../content/factory';
 import { factoryText, type FactoryText } from '../../content/factoryText';
 import { useI18n } from '../../i18n';
-import { formatNumber, paintText, specExtras, tonnesText } from './spec';
+import { coatingText, formatNumber, paintText, specExtras, tonnesText } from './spec';
 
 export interface OrderValues {
   company: string;
@@ -18,7 +18,9 @@ export interface OrderValues {
   tonnes: string;
   thickness: string;
   width: string;
-  coating: string;
+  coating: CoatingOption | '';
+  /** Used only when `coating` is "custom". */
+  coatingName: string;
   colour: string;
   extra: string;
 }
@@ -34,6 +36,7 @@ export const emptyOrder: OrderValues = {
   thickness: '',
   width: '',
   coating: '',
+  coatingName: '',
   colour: '',
   extra: '',
 };
@@ -44,6 +47,7 @@ export const orderFrom = (c: Config, f: FactoryText): Partial<OrderValues> => ({
   thickness: formatNumber(c.thickness, f, 2),
   width: String(c.width),
   coating: c.coating,
+  coatingName: c.coatingName,
   colour: paintText(c.paint, f),
 });
 
@@ -62,7 +66,7 @@ function messageOf(v: OrderValues, config: Config | null): string {
     [fields.tonnes, v.tonnes],
     [fields.thickness, v.thickness],
     [fields.width, v.width],
-    [fields.coating, v.coating],
+    [fields.coating, v.coating && coatingText(v.coating, v.coatingName, uz)],
     [fields.colour, v.colour],
     ...(config ? ([[uz.configurator.fields.gloss, `${config.gloss} GU`], ...specExtras(config, uz)] as [string, string][]) : []),
     [fields.extra, v.extra],
@@ -172,7 +176,7 @@ export function OrderForm({ texts: f, values, onChange, onReset, config, onDetac
     );
   }
 
-  const field = (key: keyof OrderValues, control: (props: HTMLAttributes<HTMLElement> & { id: string; name: string }) => ReactNode, required = false) => {
+  const field = (key: keyof FactoryText['order']['fields'], control: (props: HTMLAttributes<HTMLElement> & { id: string; name: string }) => ReactNode, required = false) => {
     const fid = `${id}-${key}`;
     return (
       <div className={`order-field${key === 'company' || key === 'extra' ? ' is-wide' : ''}`}>
@@ -199,7 +203,7 @@ export function OrderForm({ texts: f, values, onChange, onReset, config, onDetac
     onChange({ [key]: value });
     if (errors[key]) setErrors(({ [key]: _, ...rest }) => rest);
   };
-  const input = (key: keyof OrderValues, { required = false, ...rest }: React.InputHTMLAttributes<HTMLInputElement> = {}) =>
+  const input = (key: keyof FactoryText['order']['fields'], { required = false, ...rest }: React.InputHTMLAttributes<HTMLInputElement> = {}) =>
     field(
       key,
       (p) => <input {...p} maxLength={120} aria-required={required || undefined} {...rest} value={values[key]} onChange={(e) => set(key, e.target.value)} />,
@@ -228,12 +232,27 @@ export function OrderForm({ texts: f, values, onChange, onReset, config, onDetac
       {input('thickness', { inputMode: 'decimal', maxLength: 20 })}
       {input('width', { inputMode: 'numeric', maxLength: 20 })}
       {field('coating', (p) => (
-        <select {...p} value={values.coating} onChange={(e) => set('coating', e.target.value)}>
-          <option value="">{o.choose}</option>
-          {coatings.map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
+        <>
+          <select {...p} value={values.coating} onChange={(e) => set('coating', e.target.value)}>
+            <option value="">{o.choose}</option>
+            {coatingOptions.map((x) => (
+              <option key={x} value={x}>
+                {f.configurator.coatingOptions[x]}
+              </option>
+            ))}
+          </select>
+          {values.coating === 'custom' && (
+            <input
+              className="field-input order-coating-name"
+              name="coatingName"
+              aria-label={f.configurator.coatingName}
+              placeholder={f.configurator.coatingName}
+              maxLength={60}
+              value={values.coatingName}
+              onChange={(e) => set('coatingName', e.target.value)}
+            />
+          )}
+        </>
       ))}
       {input('colour')}
       {field('extra', (p) => (

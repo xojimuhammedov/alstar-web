@@ -1,6 +1,6 @@
 // Coating plant page: data shared by the page, the configurator and the order form.
-// Texts in three languages: ./factoryText.ts. Source: Otabek's brief of 16 Dec 2026
-// (docs/otabek-talablar-16-dekabr.md).
+// Texts in three languages: ./factoryText.ts. Source: Otabek's briefs of 16 and
+// 22 Dec 2026 (docs/otabek-talablar-16-dekabr.md, docs/otabek-talablar-22-dekabr.md).
 //
 // TODO(ALSTAR): the limits below and the specification table are a baseline — the plant's
 // specialists will confirm them. The designer is choosing original plant photos.
@@ -95,8 +95,9 @@ export const applicationIds = [
 ] as const;
 export type ApplicationId = (typeof applicationIds)[number];
 
-export const coatings = ['PE', 'PVDF', 'FEVE'] as const;
-export type Coating = (typeof coatings)[number];
+/** Examples, not the full range (ALSTAR, 22 Dec): the buyer can also name another one or ask for advice. */
+export const coatingOptions = ['PE', 'PVDF', 'FEVE', 'custom', 'advice'] as const;
+export type CoatingOption = (typeof coatingOptions)[number];
 export const alloys = ['AA1100 / 1xxx', '3003'] as const;
 export const films = [50, 70] as const;
 
@@ -113,7 +114,9 @@ export interface Config {
   alloy: (typeof alloys)[number];
   thickness: number;
   width: number;
-  coating: Coating;
+  coating: CoatingOption;
+  /** Typed by the buyer; used only when `coating` is "custom". */
+  coatingName: string;
   paint: Paint;
   gloss: number;
   film: (typeof films)[number];
@@ -127,6 +130,7 @@ export const defaultConfig: Config = {
   thickness: 0.3,
   width: limits.width.standard,
   coating: 'PVDF',
+  coatingName: '',
   paint: ral('RAL 7016'),
   gloss: 30,
   film: 50,
@@ -137,13 +141,14 @@ export const defaultConfig: Config = {
 /** Typical gloss of a category, set when it is chosen; the buyer can still change it. */
 export const typicalGloss: Partial<Record<CategoryId, number>> = { matte: 20, glossy: 80, mirror: 90 };
 
-export type Notice = 'alloy' | 'custom' | 'volumeLow' | 'volumeHigh' | 'gloss' | 'glossPvdf' | 'outdoorPe';
+export type Notice = 'alloy' | 'custom' | 'customCoating' | 'volumeLow' | 'volumeHigh' | 'gloss' | 'glossPvdf' | 'outdoorPe';
 
 /** What has to be agreed individually, and advice on the coating. */
 export function noticesFor(c: Config): Notice[] {
   const list: Notice[] = [];
   if (c.alloy === '3003') list.push('alloy');
   if (c.paint.cat === 'custom') list.push('custom');
+  if (c.coating === 'custom') list.push('customCoating');
   if (c.tonnes < limits.tonnes.min) list.push('volumeLow');
   if (c.tonnes > limits.tonnes.max) list.push('volumeHigh');
   if ((c.paint.cat === 'matte' && c.gloss > 40) || (c.paint.cat === 'glossy' && c.gloss < 60)) list.push('gloss');

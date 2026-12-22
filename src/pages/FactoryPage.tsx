@@ -10,7 +10,7 @@ import { paintText } from '../components/factory/spec';
 import { PageHero } from '../components/PageHero';
 import { Button, delay, Img, SectionHead } from '../components/ui';
 import { site, telHref } from '../config/site';
-import { applicationIds, categories, coatings, defaultConfig, ral, type Coating, type Config, type Paint } from '../content/factory';
+import { applicationIds, categories, defaultConfig, ral, type Config, type Paint } from '../content/factory';
 import { factoryText } from '../content/factoryText';
 import { prefersReducedMotion } from '../hooks/useScrollFrame';
 import { useI18n } from '../i18n';
@@ -56,7 +56,6 @@ export function FactoryPage() {
     if (attached) fillOrder(next);
     else setOrder((o) => ({ ...o, colour: paintText(next.paint, f) }));
   };
-  const chooseCoating = (coating: Coating) => configure({ coating });
 
   // The hero coil cycles through a few colours until the visitor picks one.
   useEffect(() => {
@@ -215,39 +214,26 @@ export function FactoryPage() {
         <div className="container">
           <SectionHead index="06" title={f.coatings.title} titleId="factory-coatings" />
           <div className="coating-grid">
-            {coatings.map((id) => {
-              const c = f.coatings.items[id];
-              const { rows } = f.coatings;
-              return (
-                <article className="coating-card" key={id}>
-                  <h3>
-                    {id} <small>{c.full}</small>
-                  </h3>
-                  <p>{c.text}</p>
-                  <dl>
-                    {(
-                      [
-                        [rows.type, id],
-                        [rows.thickness, c.thickness],
-                        [rows.use, c.use],
-                        [rows.uv, c.uv],
-                        [rows.gloss, c.gloss],
-                        [rows.benefits, c.benefits],
-                      ] as const
-                    ).map(([k, v]) => (
-                      <div key={k}>
-                        <dt>{k}</dt>
-                        <dd>{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                  <a className="product-link" href="#configurator" onClick={() => chooseCoating(id)}>
-                    {f.coatings.choose}
-                    <span aria-hidden="true">→</span>
-                  </a>
-                </article>
-              );
-            })}
+            {f.coatings.items.map((c) => (
+              <article className="coating-card" key={c.title}>
+                <h3>
+                  {c.title} <small>{c.subtitle}</small>
+                </h3>
+                <p>{c.text}</p>
+                <dl>
+                  {c.rows.map(([k, v]) => (
+                    <div key={k}>
+                      <dt>{k}</dt>
+                      <dd>{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <a className="product-link" href="#configurator">
+                  {f.coatings.choose}
+                  <span aria-hidden="true">→</span>
+                </a>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -297,25 +283,28 @@ export function FactoryPage() {
       <section className="section" id="parameters" aria-labelledby="factory-specs">
         <div className="container specs-grid">
           <SectionHead index="08" title={f.specs.title} titleId="factory-specs" />
-          <table className="spec-table coil-specs">
-            <thead>
-              <tr>
-                {f.specs.head.map((h) => (
-                  <th scope="col" key={h}>
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {f.specs.rows.map(([k, v]) => (
-                <tr key={k}>
-                  <th scope="row">{k}</th>
-                  <td>{v}</td>
+          <div>
+            <table className="spec-table coil-specs">
+              <thead>
+                <tr>
+                  {f.specs.head.map((h) => (
+                    <th scope="col" key={h}>
+                      {h}
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {f.specs.rows.map(([k, v]) => (
+                  <tr key={k}>
+                    <th scope="row">{k}</th>
+                    <td>{v}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="ral-note">{f.specs.note}</p>
+          </div>
         </div>
       </section>
 

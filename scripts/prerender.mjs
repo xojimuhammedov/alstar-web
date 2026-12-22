@@ -146,7 +146,7 @@ ${locales.map((l) => `- [${localeInfo[l].name}](${site.url}${localePath(l)})`).j
 - [Technical center](${site.url}${routePath('en', { page: 'technical' })})
 - [Installation guide (Uzbek)](${site.url}${routePath('uz', { page: 'installation' })})
 - [Projects](${site.url}${routePath('en', { page: 'projects' })})
-- [Prepainted aluminium coil: PE / PVDF / FEVE coating plant, wholesale](${site.url}${routePath('en', { page: 'factory' })})
+- [Prepainted aluminium coil: custom colours, paints and coatings (PE, PVDF, FEVE and others), wholesale](${site.url}${routePath('en', { page: 'factory' })})
 - [Articles (Uzbek)](${site.url}${routePath('uz', { page: 'articles' })})
 `;
 await writeFile(path.join(dist, 'llms.txt'), llms);

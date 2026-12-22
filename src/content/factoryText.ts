@@ -1,9 +1,9 @@
-// Texts of the coating plant page (/boyoq-zavodi/). Uzbek: Otabek's brief of 16 Dec 2026;
+// Texts of the coating plant page (/boyoq-zavodi/). Uzbek: Otabek's briefs of 16 and 22 Dec 2026;
 // Russian and English are translations of it. Data and limits: ./factory.ts.
 //
 // The order of `applications` follows `applicationIds`.
 import type { Locale } from '../i18n';
-import type { CategoryId, Coating, Notice, RalColour } from './factory';
+import type { CategoryId, CoatingOption, Notice, RalColour } from './factory';
 
 interface Item {
   title: string;
@@ -38,8 +38,7 @@ export interface FactoryText {
   customers: { title: string; text: string; listTitle: string; items: string[]; cta: string };
   coatings: {
     title: string;
-    rows: { type: string; thickness: string; use: string; uv: string; gloss: string; benefits: string };
-    items: Record<Coating, { full: string; text: string; thickness: string; use: string; uv: string; gloss: string; benefits: string }>;
+    items: { title: string; subtitle: string; text: string; rows: [string, string][] }[];
     choose: string;
   };
   colours: {
@@ -61,7 +60,8 @@ export interface FactoryText {
     custom: string;
     configure: string;
   };
-  specs: { title: string; head: [string, string]; rows: [string, string][] };
+  /** Row 6 (inner diameter) is also the caption of the coil's side view. */
+  specs: { title: string; head: [string, string]; rows: [string, string][]; note: string };
   configurator: {
     title: string;
     intro: string;
@@ -77,6 +77,9 @@ export interface FactoryText {
       antiScratch: string;
       tonnes: string;
     };
+    coatingOptions: Record<CoatingOption, string>;
+    coatingName: string;
+    coatingNamePlaceholder: string;
     standard: string;
     yes: string;
     no: string;
@@ -123,15 +126,15 @@ export interface FactoryText {
 }
 
 const uz: FactoryText = {
-  metaTitle: 'Bo‘yalgan alyuminiy folga va rulonlar ishlab chiqarish va sotish | ALSTAR',
+  metaTitle: 'Bo‘yalgan alyuminiy rulonlar ishlab chiqarish va ulgurji sotish | ALSTAR',
   metaDescription:
-    'ALSTAR — Toshkentda ACP panellar, rolletlar va boshqa sanoat mahsulotlari uchun PE, PVDF va FEVE qoplamali alyuminiy rulonlar ishlab chiqarish va ulgurji sotish.',
+    'ALSTAR — individual rang, bo‘yoq, qoplama va teksturalar asosida alyuminiy rulonlar ishlab chiqarish va ulgurji sotish.',
   keywords:
     'alyuminiy folga sotib olish, alyuminiy folga ulgurji savdosi, bo‘yalgan alyuminiy rulon, alyuminiy rulon ishlab chiqarish, ACP panel uchun alyuminiy xomashyo, alyuminiy folga Toshkent',
   kicker: 'ALSTAR — alyuminiy rulonlarni bo‘yash zavodi',
   title: 'Bo‘yalgan alyuminiy rulonlar ishlab chiqarish va sotish',
   intro:
-    'ACP panellar, rolletlar, garaj darvozalari va boshqa sanoat mahsulotlarini ishlab chiqaruvchilar uchun PE, PVDF va FEVE qoplamali alyuminiy rulonlar. Individual texnik parametrlar asosida ishlab chiqarish va ulgurji yetkazib berish.',
+    'ACP panellar va boshqa sanoat mahsulotlari uchun bo‘yalgan alyuminiy rulonlar. Buyurtmachining individual rang, bo‘yoq, qoplama va texnik talablari asosida ishlab chiqarish hamda ulgurji yetkazib berish.',
   getQuote: 'Tijorat taklifini olish',
   chooseProduct: 'Mahsulotni tanlash',
   coil: 'Bo‘yalgan alyuminiy rulon',
@@ -139,9 +142,9 @@ const uz: FactoryText = {
   about: {
     title: 'Zavod haqida',
     paragraphs: [
-      'ALSTAR bo‘yoq zavodi — alyuminiy rulonlarga dekorativ va himoya qoplamalarini qo‘llashga ixtisoslashgan ishlab chiqarish korxonasi.',
-      'Zavodimiz nafaqat ALSTAR kompozit panellari uchun, balki boshqa mahalliy va xorijiy ishlab chiqarish korxonalari uchun ham bo‘yalgan alyuminiy rulonlarni tayyorlash va ulgurji sotish imkoniyatiga ega.',
-      'Mahsulotlar buyurtmachining ishlab chiqarish yo‘nalishi, texnik talablari, rang, tekstura, qalinlik va kenglik parametrlariga mos ravishda tayyorlanadi.',
+      'ALSTAR — alyuminiy rulonlarni bo‘yash va turli dekorativ hamda himoya qoplamalarini qo‘llashga ixtisoslashgan ishlab chiqarish korxonasi.',
+      'Biz o‘z mahsulotlarimiz bilan bir qatorda mahalliy va xorijiy sanoat korxonalari uchun ham bo‘yalgan alyuminiy rulonlarni ishlab chiqaramiz va ulgurji sotamiz.',
+      'Ishlab chiqarish imkoniyatlarimiz standart rang va qoplamalar bilan cheklanmaydi. Har bir mahsulot buyurtmachining individual talablariga mos ravishda tayyorlanadi.',
     ],
     photoAlt: 'ALSTAR zavodi: ishlab chiqarish sexi va liniya',
     facts: [
@@ -154,18 +157,18 @@ const uz: FactoryText = {
   product: {
     title: 'Bo‘yalgan alyuminiy folga nima?',
     paragraphs: [
-      'Bo‘yalgan alyuminiy folga — maxsus dekorativ va himoya qoplamasi bilan qoplangan yupqa alyuminiy material. U turli sanoat mahsulotlarini ishlab chiqarishda asosiy xomashyolardan biri sifatida foydalaniladi.',
-      'Alyuminiy rulon shaklida yetkazib beriladi va ishlab chiqaruvchi korxonalarda kesish, egish, profillash hamda boshqa texnologik jarayonlar orqali qayta ishlanadi.',
+      'Bo‘yalgan alyuminiy folga — dekorativ va himoya qoplamalari bilan ishlov berilgan yupqa alyuminiy material bo‘lib, turli sanoat mahsulotlarini ishlab chiqarishda xomashyo sifatida qo‘llaniladi.',
+      'Mahsulot buyurtmachining talabiga mos rang, bo‘yoq, qoplama va tekstura asosida tayyorlanadi hamda rulon shaklida yetkazib beriladi.',
     ],
     featuresTitle: 'Mahsulotning asosiy xususiyatlari',
     features: [
       'Yengil vazn',
       'Korroziyaga chidamlilik',
       'Egish va shakl berish imkoniyati',
-      'Bir tekis dekorativ qoplama',
-      'Turli rang va teksturalar',
-      'Qoplama turiga qarab UV nurlari va atmosfera ta’siriga chidamlilik',
-      'Sanoat uskunalarida qayta ishlashga qulaylik',
+      'Individual rang va bo‘yoq tanlash',
+      'Turli dekorativ va himoya qoplamalari',
+      'Qoplamaga qarab tashqi muhitga chidamlilik',
+      'Qayta ishlashga qulaylik',
     ],
     views: { coil: 'Rulon', side: 'Yon tomondan' },
     sideAlt: 'Alyuminiy rulonning yon ko‘rinishi: ichki diametri 405 yoki 505 mm',
@@ -192,7 +195,7 @@ const uz: FactoryText = {
   },
   applications: {
     title: 'Mahsulotimiz qayerlarda ishlatiladi?',
-    intro: 'Alyuminiy rulonlar faqat ACP panel uchun emas — ular ko‘plab sanoat yo‘nalishlarida xomashyo bo‘lib xizmat qiladi.',
+    intro: 'ALSTAR alyuminiy rulonlari nafaqat ACP panellar, balki turli sanoat mahsulotlarini ishlab chiqarishda ham xomashyo sifatida qo‘llaniladi. Rang, bo‘yoq va qoplama turi mahsulotning foydalanish sharoitiga mos ravishda tanlanadi.',
     items: [
       { title: 'ACP kompozit panellar', text: 'Kompozit panellarning tashqi va orqa alyuminiy qatlamlarini ishlab chiqarish.' },
       { title: 'Rollet va jalyuzilar', text: 'Deraza va eshiklar uchun himoya lamellari hamda metall profillar ishlab chiqarish.' },
@@ -208,7 +211,7 @@ const uz: FactoryText = {
   },
   customers: {
     title: 'Biz kimlar bilan hamkorlik qilamiz?',
-    text: 'ALSTAR sanoat korxonalari, ishlab chiqaruvchilar, distribyutorlar va ulgurji xaridorlar uchun individual texnik parametrlar asosida bo‘yalgan alyuminiy rulonlarni taklif etadi.',
+    text: 'ALSTAR sanoat korxonalari, ishlab chiqaruvchilar, distribyutorlar va ulgurji xaridorlar uchun individual rang, bo‘yoq, qoplama va texnik parametrlar asosida alyuminiy rulonlarni ishlab chiqaradi va yetkazib beradi.',
     listTitle: 'Asosiy xaridorlar',
     items: [
       'ACP panel ishlab chiqaruvchi zavodlar',
@@ -225,49 +228,47 @@ const uz: FactoryText = {
     cta: 'Hamkorlikni boshlash',
   },
   coatings: {
-    title: 'Uch xil qoplama — turli ishlab chiqarish talablari uchun',
-    rows: {
-      type: 'Qoplama turi',
-      thickness: 'Qoplama qalinligi',
-      use: 'Qo‘llanish sohasi',
-      uv: 'UV nurlariga chidamlilik',
-      gloss: 'Yaltiroqlik imkoniyatlari',
-      benefits: 'Asosiy afzalliklari',
-    },
-    items: {
-      PE: {
-        full: 'Polyester',
-        text: 'Interyer, dekorativ elementlar va atmosfera ta’siri cheklangan joylarda qo‘llaniladigan iqtisodiy jihatdan qulay qoplama.',
-        thickness: '18 mikron',
-        use: 'Interyer va dekorativ elementlar',
-        uv: 'O‘rtacha',
-        gloss: 'Matdan yaltiroqqacha',
-        benefits: 'Iqtisodiy jihatdan qulay',
+    title: 'Rang va qoplamada keng imkoniyatlar',
+    items: [
+      {
+        title: 'Ranglar',
+        subtitle: 'Individual rang yechimlari',
+        text: 'Buyurtmachining dizayn va ishlab chiqarish talablariga mos turli ranglarni tayyorlash imkoniyati.',
+        rows: [
+          ['Rang tizimi', 'RAL va individual ranglar'],
+          ['Rang tanlash', 'Kod yoki namuna asosida'],
+          ['Rang effektlari', 'Standart va maxsus'],
+          ['Asosiy afzalligi', 'Katalog bilan cheklanmagan rang tanlovi'],
+        ],
       },
-      PVDF: {
-        full: 'Polyvinylidene fluoride',
-        text: 'Quyosh nurlari, yog‘ingarchilik va tashqi muhit ta’siriga yuqori chidamlilik talab qilinadigan mahsulotlar uchun.',
-        thickness: '25 mikrondan',
-        use: 'Fasad va boshqa tashqi konstruksiyalar',
-        uv: 'Yuqori',
-        gloss: 'Mat va yarim mat',
-        benefits: 'Tashqi muhitga yuqori chidamlilik',
+      {
+        title: 'Bo‘yoq va qoplamalar',
+        subtitle: 'Individual texnik yechimlar',
+        text: 'Mahsulotning qo‘llanish sohasi va foydalanish sharoitiga mos bo‘yoq hamda qoplamalar.',
+        rows: [
+          ['Qoplama turlari', 'PE, PVDF, FEVE va boshqalar'],
+          ['Bo‘yoq turi', 'Buyurtma talabiga mos'],
+          ['Qoplama qalinligi', 'Texnik talab asosida'],
+          ['Asosiy afzalligi', 'Individual qoplama tanlash imkoniyati'],
+        ],
       },
-      FEVE: {
-        full: 'Fluoroethylene vinyl ether',
-        text: 'Yuqori dekorativ xususiyatlar, to‘yingan ranglar, yaltiroqlik va atmosfera ta’siriga chidamlilik talab qilinadigan mahsulotlar uchun.',
-        thickness: '25 mikrondan',
-        use: 'Dekorativ fasad va reklama elementlari',
-        uv: 'Yuqori',
-        gloss: 'Matdan yuqori yaltiroqlikkacha',
-        benefits: 'To‘yingan rang va yaltiroqlik',
+      {
+        title: 'Tekstura va sirt effektlari',
+        subtitle: 'Individual dekorativ yechimlar',
+        text: 'Mahsulotning tashqi ko‘rinishi va dizayn talablariga mos dekorativ yuzalar.',
+        rows: [
+          ['Sirt ko‘rinishi', 'Mat va yaltiroq'],
+          ['Dekorativ teksturalar', 'Yog‘och, marmar va boshqalar'],
+          ['Maxsus effektlar', 'Metallik, ko‘zgu, sadafsimon'],
+          ['Asosiy afzalligi', 'Individual sirt va tekstura tanlash'],
+        ],
       },
-    },
+    ],
     choose: 'Konfiguratorda tanlash',
   },
   colours: {
     title: 'Ishlab chiqarishingizga mos rang va tekstura',
-    text: 'ALSTAR standart RAL ranglari, dekorativ teksturalar va buyurtmachi tomonidan taqdim etilgan rang namunalari asosida alyuminiy rulonlarni bo‘yash imkoniyatini taklif etadi.',
+    text: 'ALSTAR alyuminiy rulonlarni standart va individual ranglar, turli dekorativ teksturalar hamda maxsus sirt effektlari asosida bo‘yash imkoniyatini taklif etadi.\n\nKatalogda keltirilgan ranglar va teksturalar ishlab chiqarish imkoniyatlarimizning ayrim namunalari hisoblanadi. Individual buyurtmalar katalog bilan cheklanmaydi.',
     categoryLabel: 'Rang va tekstura turi',
     categories: {
       ral: 'RAL Classic',
@@ -314,20 +315,21 @@ const uz: FactoryText = {
       ['Standart kenglik', '1240 mm'],
       ['Maksimal og‘irlik', '5000 kg'],
       ['Ichki diametr', '405 yoki 505 mm'],
-      ['Qoplama turlari', 'PE / PVDF / FEVE'],
-      ['PE qoplamasi', '18 mikron'],
-      ['PVDF / FEVE qoplamasi', '25 mikrondan'],
-      ['Orqa tomon qoplamasi', '5–8 mikron'],
-      ['Yaltiroqlik darajasi', '5–90 GU'],
+      ['Qoplama turlari', 'PE, PVDF, FEVE va boshqa qoplamalar'],
+      ['Bo‘yoq turi', 'Buyurtmachining talabiga mos'],
+      ['Qoplama qalinligi', 'Texnik talab asosida'],
+      ['Orqa tomon qoplamasi', 'Buyurtma talabiga muvofiq'],
+      ['Yaltiroqlik darajasi', '5–90 GU, individual talab asosida'],
       ['Himoya plyonkasi', '50 yoki 70 mikron'],
       ['Ishlab chiqarish quvvati', '500 tonna/oy'],
       ['Minimal buyurtma', '3 tonnadan'],
       ['Tayyorlash muddati', '7 kundan'],
     ],
+    note: 'Maxsus rang, bo‘yoq, qoplama va texnik parametrlar bo‘yicha buyurtmalar individual tartibda kelishiladi.',
   },
   configurator: {
-    title: 'O‘z mahsulotingizni konfiguratsiya qiling',
-    intro: 'Parametrlarni tanlang — spetsifikatsiya o‘zi yig‘iladi va arizangizga qo‘shiladi.',
+    title: 'Mahsulotingizni individual tanlang',
+    intro: 'Ishlab chiqarishingizga mos parametrlarni tanlang yoki individual talablaringizni kiriting.',
     fields: {
       use: 'Qo‘llanish sohasi',
       alloy: 'Alyuminiy qotishmasi',
@@ -340,6 +342,9 @@ const uz: FactoryText = {
       antiScratch: 'Anti-scratch qoplamasi',
       tonnes: 'Buyurtma hajmi',
     },
+    coatingOptions: { PE: 'PE', PVDF: 'PVDF', FEVE: 'FEVE', custom: 'Individual qoplama', advice: 'Mutaxassis tavsiyasi' },
+    coatingName: 'Kerakli qoplama yoki bo‘yoq nomi',
+    coatingNamePlaceholder: 'Masalan: epoksid bo‘yoq',
     standard: 'standart',
     yes: 'Kerak',
     no: 'Kerak emas',
@@ -352,6 +357,7 @@ const uz: FactoryText = {
     notices: {
       alloy: '3003 qotishmasi buyurtma asosida tayyorlanadi.',
       custom: 'Individual rang RAL kodi yoki jismoniy namuna bo‘yicha kelishiladi.',
+      customCoating: 'Individual qoplama texnik talablaringiz asosida alohida kelishiladi.',
       volumeLow: 'Minimal buyurtma 3 tonnadan. Kichikroq hajm alohida kelishiladi.',
       volumeHigh: 'Hajm oylik quvvatdan (500 tonna) katta — yetkazish jadvali alohida kelishiladi.',
       gloss: 'Bu rang turi uchun tanlangan yaltiroqlik odatiy emas — namuna orqali kelishiladi.',
@@ -363,10 +369,10 @@ const uz: FactoryText = {
     title: 'Nega ALSTAR?',
     items: [
       { title: 'Mahalliy ishlab chiqarish', text: 'O‘zbekistonda ishlab chiqarilgan mahsulot orqali importga bog‘liqlikni kamaytirish imkoniyati.' },
-      { title: 'Individual buyurtma', text: 'Xaridorning ishlab chiqarish talablariga mos qalinlik, kenglik, rang va qoplama.' },
+      { title: 'Individual buyurtma', text: 'Buyurtmachining rang, bo‘yoq, qoplama, tekstura va texnik talablariga mos mahsulot ishlab chiqarish.' },
       { title: 'Qisqa ishlab chiqarish muddati', text: 'Buyurtma parametrlari va hajmiga qarab kelishilgan muddatlarda tayyorlash.' },
       { title: 'Ulgurji savdo', text: 'Sanoat korxonalari uchun katta hajmdagi buyurtmalar.' },
-      { title: 'Rang tanlash imkoniyati', text: 'RAL ranglari va individual namunalar asosida bo‘yash.' },
+      { title: 'Keng ishlab chiqarish imkoniyatlari', text: 'Standart ranglar va qoplamalar bilan cheklanmagan holda, individual ishlab chiqarish yechimlarini taklif etish.' },
       { title: 'Sifat nazorati', text: 'Mahsulot parametrlarini laboratoriya sinovlari orqali nazorat qilish.' },
       { title: 'Logistika qulayligi', text: 'Mahalliy ishlab chiqaruvchi bilan bevosita ishlash imkoniyati.' },
       { title: 'Doimiy hamkorlik', text: 'Muntazam ravishda alyuminiy xomashyo xarid qiluvchi korxonalar bilan uzoq muddatli hamkorlik.' },
@@ -376,7 +382,7 @@ const uz: FactoryText = {
     title: 'Qanday buyurtma berish mumkin?',
     steps: [
       { title: 'Ariza qoldirish', text: 'Mijoz kompaniyasi va mahsulot talablarini yuboradi.' },
-      { title: 'Texnik parametrlarni kelishish', text: 'Qalinlik, kenglik, qoplama, rang va hajm aniqlanadi.' },
+      { title: 'Texnik parametrlarni kelishish', text: 'Buyurtmachiga kerakli rang, bo‘yoq, qoplama, tekstura, qalinlik, kenglik va mahsulot hajmi aniqlanadi.' },
       { title: 'Tijorat taklifi', text: 'Narx, muddat va yetkazib berish shartlari kelishiladi.' },
       { title: 'Ishlab chiqarish', text: 'Tasdiqlangan parametrlar asosida mahsulot tayyorlanadi.' },
       { title: 'Yetkazib berish', text: 'Tayyor mahsulot kelishilgan shartlar asosida xaridorga topshiriladi.' },
@@ -388,19 +394,19 @@ const uz: FactoryText = {
     items: [
       {
         q: 'ALSTAR alyuminiy rulonlarni boshqa korxonalarga ham sotadimi?',
-        a: 'Ha. ALSTAR boshqa ishlab chiqarish korxonalari va ulgurji xaridorlar uchun ham bo‘yalgan alyuminiy rulonlarni taklif etadi.',
+        a: 'Ha. ALSTAR mahalliy va xorijiy ishlab chiqaruvchilar hamda ulgurji xaridorlar uchun individual talablar asosida bo‘yalgan alyuminiy rulonlarni ishlab chiqaradi va sotadi.',
       },
       { q: 'Minimal buyurtma hajmi qancha?', a: 'Minimal buyurtma hajmi mahsulot parametrlari asosida belgilanadi — 3 tonnadan.' },
-      { q: 'Individual rangda buyurtma berish mumkinmi?', a: 'RAL kodi yoki jismoniy rang namunasi asosida individual rang tanlash mumkin.' },
+      { q: 'Individual rangda buyurtma berish mumkinmi?', a: 'Ha. Ishlab chiqarish imkoniyatlarimiz standart ranglar katalogi bilan cheklanmaydi. RAL kodi yoki taqdim etilgan namuna asosida individual rang tayyorlash mumkin.' },
       { q: 'Qanday qalinlikdagi mahsulotlar mavjud?', a: 'Mahsulot qalinligi 0,10–0,60 mm oralig‘ida buyurtmachining texnik talablariga mos ravishda tanlanadi.' },
       {
         q: 'Qoplama turini qanday tanlash mumkin?',
-        a: 'PE, PVDF va FEVE qoplamalari yakuniy mahsulotning qo‘llanish sohasi va foydalanish sharoitiga qarab tanlanadi.',
+        a: 'Qoplama turi mahsulotning qo‘llanish sohasi, foydalanish sharoiti va buyurtmachining texnik talablariga mos ravishda tanlanadi. PE, PVDF va FEVE bilan bir qatorda boshqa individual qoplamalar ham taklif etiladi.',
       },
       { q: 'Mahsulot namunasini olish mumkinmi?', a: 'Namuna olish shartlarini ALSTAR savdo bo‘limi bilan kelishish mumkin.' },
       {
         q: 'Mahsulot narxi qanday hisoblanadi?',
-        a: 'Narx alyuminiy qalinligi, kengligi, qoplama turi, rang, buyurtma hajmi va boshqa texnik talablar asosida hisoblanadi.',
+        a: 'Narx alyuminiy qalinligi, kengligi, rang, bo‘yoq, qoplama turi, buyurtma hajmi va individual texnik talablar asosida hisoblanadi.',
       },
       { q: 'Buyurtma qancha vaqtda tayyorlanadi?', a: 'Tayyorlash muddati buyurtma hajmi va texnik parametrlar asosida kelishiladi.' },
       {
@@ -410,8 +416,8 @@ const uz: FactoryText = {
     ],
   },
   order: {
-    title: 'Ishlab chiqarishingiz uchun alyuminiy xomashyo',
-    text: 'ALSTAR bilan hamkorlikni boshlang. Ishlab chiqarishingizga mos alyuminiy rulonlarni tanlash, narxlarni aniqlash va individual tijorat taklifini olish uchun ariza qoldiring.',
+    title: 'Ishlab chiqarishingizga mos alyuminiy xomashyo',
+    text: 'ALSTAR bilan hamkorlikni boshlang. Individual rang, bo‘yoq, qoplama va texnik talablaringizga mos alyuminiy rulonlarga ulgurji buyurtma berish uchun ariza qoldiring.',
     fields: {
       company: 'Kompaniya nomi',
       name: 'Ism va familiya',
@@ -449,15 +455,15 @@ const uz: FactoryText = {
 };
 
 const ru: FactoryText = {
-  metaTitle: 'Окрашенная алюминиевая фольга и рулоны: производство и продажа | ALSTAR',
+  metaTitle: 'Производство и оптовая продажа окрашенных алюминиевых рулонов | ALSTAR',
   metaDescription:
-    'ALSTAR — производство и оптовая продажа алюминиевых рулонов с покрытием PE, PVDF и FEVE в Ташкенте: для ACP-панелей, роллет и других промышленных изделий.',
+    'ALSTAR — производство и оптовая продажа алюминиевых рулонов с индивидуальным подбором цвета, краски, покрытия и текстуры.',
   keywords:
     'алюминиевая фольга оптом, окрашенный алюминий в рулонах, купить алюминиевую фольгу, окрашенный алюминиевый рулон, производство алюминиевых рулонов, алюминиевое сырьё для ACP-панелей, алюминиевая фольга Ташкент',
   kicker: 'ALSTAR — завод по окраске алюминиевых рулонов',
   title: 'Производство и продажа окрашенных алюминиевых рулонов',
   intro:
-    'Алюминиевые рулоны с покрытием PE, PVDF и FEVE для производителей ACP-панелей, роллет, гаражных ворот и других промышленных изделий. Производство по индивидуальным техническим параметрам и оптовые поставки.',
+    'Окрашенные алюминиевые рулоны для ACP-панелей и других промышленных изделий. Производство по индивидуальным требованиям заказчика к цвету, краске, покрытию и техническим параметрам, оптовые поставки.',
   getQuote: 'Получить коммерческое предложение',
   chooseProduct: 'Подобрать продукт',
   coil: 'Окрашенный алюминиевый рулон',
@@ -465,9 +471,9 @@ const ru: FactoryText = {
   about: {
     title: 'О заводе',
     paragraphs: [
-      'Завод покрытий ALSTAR — производственное предприятие, которое специализируется на нанесении декоративных и защитных покрытий на алюминиевые рулоны.',
-      'Мы выпускаем окрашенные алюминиевые рулоны не только для композитных панелей ALSTAR, но и для других местных и зарубежных производителей — с оптовыми поставками.',
-      'Продукция изготавливается под направление производства заказчика, его технические требования, цвет, текстуру, толщину и ширину.',
+      'ALSTAR — производственное предприятие, которое специализируется на окраске алюминиевых рулонов и нанесении различных декоративных и защитных покрытий.',
+      'Наряду с собственной продукцией мы производим и продаём оптом окрашенные алюминиевые рулоны для местных и зарубежных промышленных предприятий.',
+      'Наши производственные возможности не ограничиваются стандартными цветами и покрытиями. Каждый продукт изготавливается по индивидуальным требованиям заказчика.',
     ],
     photoAlt: 'Завод ALSTAR: производственный цех и линия',
     facts: [
@@ -480,18 +486,18 @@ const ru: FactoryText = {
   product: {
     title: 'Что такое окрашенная алюминиевая фольга?',
     paragraphs: [
-      'Окрашенная алюминиевая фольга — тонкий алюминиевый материал со специальным декоративным и защитным покрытием. Это один из основных видов сырья для производства промышленных изделий.',
-      'Материал поставляется в рулонах и перерабатывается на предприятиях: его режут, гнут, профилируют и обрабатывают другими способами.',
+      'Окрашенная алюминиевая фольга — тонкий алюминиевый материал с декоративными и защитными покрытиями, который служит сырьём для производства различных промышленных изделий.',
+      'Цвет, краска, покрытие и текстура подбираются под требования заказчика. Готовый материал поставляется в рулонах.',
     ],
     featuresTitle: 'Основные свойства продукта',
     features: [
       'Малый вес',
       'Стойкость к коррозии',
       'Легко гнётся и принимает форму',
-      'Равномерное декоративное покрытие',
-      'Разные цвета и текстуры',
-      'Стойкость к УФ-лучам и атмосферным воздействиям — в зависимости от типа покрытия',
-      'Удобство обработки на промышленном оборудовании',
+      'Индивидуальный выбор цвета и краски',
+      'Различные декоративные и защитные покрытия',
+      'Стойкость к внешней среде — в зависимости от покрытия',
+      'Удобство обработки',
     ],
     views: { coil: 'Рулон', side: 'Вид сбоку' },
     sideAlt: 'Алюминиевый рулон сбоку: внутренний диаметр 405 или 505 мм',
@@ -518,7 +524,7 @@ const ru: FactoryText = {
   },
   applications: {
     title: 'Где применяется наша продукция?',
-    intro: 'Алюминиевые рулоны нужны не только для ACP-панелей — это сырьё для многих отраслей промышленности.',
+    intro: 'Алюминиевые рулоны ALSTAR служат сырьём не только для ACP-панелей, но и для многих других промышленных изделий. Цвет, краска и тип покрытия подбираются под условия эксплуатации изделия.',
     items: [
       { title: 'Композитные панели ACP', text: 'Производство внешних и задних алюминиевых слоёв композитных панелей.' },
       { title: 'Роллеты и жалюзи', text: 'Производство защитных ламелей и металлических профилей для окон и дверей.' },
@@ -534,7 +540,7 @@ const ru: FactoryText = {
   },
   customers: {
     title: 'С кем мы сотрудничаем?',
-    text: 'ALSTAR предлагает промышленным предприятиям, производителям, дистрибьюторам и оптовым покупателям окрашенные алюминиевые рулоны по индивидуальным техническим параметрам.',
+    text: 'ALSTAR производит и поставляет алюминиевые рулоны промышленным предприятиям, производителям, дистрибьюторам и оптовым покупателям — с индивидуальным цветом, краской, покрытием и техническими параметрами.',
     listTitle: 'Основные покупатели',
     items: [
       'Заводы — производители ACP-панелей',
@@ -551,49 +557,47 @@ const ru: FactoryText = {
     cta: 'Начать сотрудничество',
   },
   coatings: {
-    title: 'Три вида покрытия — под разные задачи производства',
-    rows: {
-      type: 'Тип покрытия',
-      thickness: 'Толщина покрытия',
-      use: 'Область применения',
-      uv: 'Стойкость к УФ-лучам',
-      gloss: 'Возможности блеска',
-      benefits: 'Основные преимущества',
-    },
-    items: {
-      PE: {
-        full: 'Polyester',
-        text: 'Экономичное покрытие для интерьеров, декоративных элементов и мест с ограниченным атмосферным воздействием.',
-        thickness: '18 мкм',
-        use: 'Интерьеры и декоративные элементы',
-        uv: 'Средняя',
-        gloss: 'От матового до глянцевого',
-        benefits: 'Экономичность',
+    title: 'Широкие возможности цвета и покрытия',
+    items: [
+      {
+        title: 'Цвета',
+        subtitle: 'Индивидуальные цветовые решения',
+        text: 'Изготовление различных цветов под требования заказчика к дизайну и производству.',
+        rows: [
+          ['Система цветов', 'RAL и индивидуальные цвета'],
+          ['Подбор цвета', 'По коду или образцу'],
+          ['Цветовые эффекты', 'Стандартные и специальные'],
+          ['Главное преимущество', 'Выбор цвета не ограничен каталогом'],
+        ],
       },
-      PVDF: {
-        full: 'Polyvinylidene fluoride',
-        text: 'Для изделий, которым нужна высокая стойкость к солнцу, осадкам и внешней среде.',
-        thickness: 'от 25 мкм',
-        use: 'Фасады и другие наружные конструкции',
-        uv: 'Высокая',
-        gloss: 'Матовый и полуматовый',
-        benefits: 'Высокая стойкость к внешней среде',
+      {
+        title: 'Краски и покрытия',
+        subtitle: 'Индивидуальные технические решения',
+        text: 'Краски и покрытия под область применения и условия эксплуатации изделия.',
+        rows: [
+          ['Типы покрытия', 'PE, PVDF, FEVE и другие'],
+          ['Тип краски', 'По требованиям заказа'],
+          ['Толщина покрытия', 'По техническим требованиям'],
+          ['Главное преимущество', 'Индивидуальный подбор покрытия'],
+        ],
       },
-      FEVE: {
-        full: 'Fluoroethylene vinyl ether',
-        text: 'Для изделий, где важны декоративность, насыщенный цвет, блеск и стойкость к атмосферным воздействиям.',
-        thickness: 'от 25 мкм',
-        use: 'Декоративные фасады и рекламные элементы',
-        uv: 'Высокая',
-        gloss: 'От матового до высокого глянца',
-        benefits: 'Насыщенный цвет и блеск',
+      {
+        title: 'Текстуры и эффекты поверхности',
+        subtitle: 'Индивидуальные декоративные решения',
+        text: 'Декоративные поверхности под требования к внешнему виду и дизайну изделия.',
+        rows: [
+          ['Вид поверхности', 'Матовая и глянцевая'],
+          ['Декоративные текстуры', 'Дерево, мрамор и другие'],
+          ['Специальные эффекты', 'Металлик, зеркало, перламутр'],
+          ['Главное преимущество', 'Индивидуальный выбор поверхности и текстуры'],
+        ],
       },
-    },
+    ],
     choose: 'Выбрать в конфигураторе',
   },
   colours: {
     title: 'Цвет и текстура под ваше производство',
-    text: 'ALSTAR окрашивает алюминиевые рулоны в стандартные цвета RAL, наносит декоративные текстуры и подбирает цвет по образцу заказчика.',
+    text: 'ALSTAR окрашивает алюминиевые рулоны в стандартные и индивидуальные цвета, наносит различные декоративные текстуры и специальные эффекты поверхности.\n\nЦвета и текстуры в каталоге — лишь некоторые примеры наших производственных возможностей. Индивидуальные заказы каталогом не ограничены.',
     categoryLabel: 'Тип цвета и текстуры',
     categories: {
       ral: 'RAL Classic',
@@ -640,20 +644,21 @@ const ru: FactoryText = {
       ['Стандартная ширина', '1240 мм'],
       ['Максимальный вес', '5000 кг'],
       ['Внутренний диаметр', '405 или 505 мм'],
-      ['Типы покрытия', 'PE / PVDF / FEVE'],
-      ['Покрытие PE', '18 мкм'],
-      ['Покрытие PVDF / FEVE', 'от 25 мкм'],
-      ['Покрытие задней стороны', '5–8 мкм'],
-      ['Степень блеска', '5–90 GU'],
+      ['Типы покрытия', 'PE, PVDF, FEVE и другие покрытия'],
+      ['Тип краски', 'По требованиям заказчика'],
+      ['Толщина покрытия', 'По техническим требованиям'],
+      ['Покрытие задней стороны', 'По требованиям заказа'],
+      ['Степень блеска', '5–90 GU, по индивидуальным требованиям'],
       ['Защитная плёнка', '50 или 70 мкм'],
       ['Производственная мощность', '500 т/мес.'],
       ['Минимальный заказ', 'от 3 тонн'],
       ['Срок изготовления', 'от 7 дней'],
     ],
+    note: 'Заказы с особыми требованиями к цвету, краске, покрытию и техническим параметрам согласуются индивидуально.',
   },
   configurator: {
-    title: 'Соберите свой продукт',
-    intro: 'Выберите параметры — спецификация составится сама и попадёт в вашу заявку.',
+    title: 'Подберите продукт под свои требования',
+    intro: 'Выберите параметры под ваше производство или укажите индивидуальные требования.',
     fields: {
       use: 'Область применения',
       alloy: 'Алюминиевый сплав',
@@ -666,6 +671,9 @@ const ru: FactoryText = {
       antiScratch: 'Покрытие Anti-scratch',
       tonnes: 'Объём заказа',
     },
+    coatingOptions: { PE: 'PE', PVDF: 'PVDF', FEVE: 'FEVE', custom: 'Индивидуальное покрытие', advice: 'Рекомендация специалиста' },
+    coatingName: 'Название нужного покрытия или краски',
+    coatingNamePlaceholder: 'Например: эпоксидная краска',
     standard: 'стандарт',
     yes: 'Нужно',
     no: 'Не нужно',
@@ -678,6 +686,7 @@ const ru: FactoryText = {
     notices: {
       alloy: 'Сплав 3003 изготавливается под заказ.',
       custom: 'Индивидуальный цвет согласуется по коду RAL или физическому образцу.',
+      customCoating: 'Индивидуальное покрытие согласуется отдельно по вашим техническим требованиям.',
       volumeLow: 'Минимальный заказ — от 3 тонн. Меньший объём согласуется отдельно.',
       volumeHigh: 'Объём больше месячной мощности (500 тонн) — график поставок согласуется отдельно.',
       gloss: 'Такой блеск нетипичен для этого вида цвета — согласуется по образцу.',
@@ -689,10 +698,10 @@ const ru: FactoryText = {
     title: 'Почему ALSTAR?',
     items: [
       { title: 'Местное производство', text: 'Продукция из Узбекистана помогает снизить зависимость от импорта.' },
-      { title: 'Индивидуальный заказ', text: 'Толщина, ширина, цвет и покрытие под требования вашего производства.' },
+      { title: 'Индивидуальный заказ', text: 'Производство под требования заказчика к цвету, краске, покрытию, текстуре и техническим параметрам.' },
       { title: 'Короткие сроки', text: 'Изготовление в согласованный срок — в зависимости от параметров и объёма.' },
       { title: 'Оптовая торговля', text: 'Крупные заказы для промышленных предприятий.' },
-      { title: 'Выбор цвета', text: 'Окраска по RAL и индивидуальным образцам.' },
+      { title: 'Широкие производственные возможности', text: 'Предлагаем индивидуальные производственные решения, не ограничиваясь стандартными цветами и покрытиями.' },
       { title: 'Контроль качества', text: 'Параметры продукции проверяются лабораторными испытаниями.' },
       { title: 'Удобная логистика', text: 'Прямая работа с местным производителем.' },
       { title: 'Постоянное партнёрство', text: 'Долгосрочная работа с предприятиями, которые регулярно закупают алюминиевое сырьё.' },
@@ -702,7 +711,7 @@ const ru: FactoryText = {
     title: 'Как сделать заказ?',
     steps: [
       { title: 'Заявка', text: 'Клиент присылает данные компании и требования к продукту.' },
-      { title: 'Согласование параметров', text: 'Определяем толщину, ширину, покрытие, цвет и объём.' },
+      { title: 'Согласование технических параметров', text: 'Определяем нужные заказчику цвет, краску, покрытие, текстуру, толщину, ширину и объём продукции.' },
       { title: 'Коммерческое предложение', text: 'Согласуем цену, сроки и условия поставки.' },
       { title: 'Производство', text: 'Изготавливаем продукцию по утверждённым параметрам.' },
       { title: 'Доставка', text: 'Передаём готовую продукцию покупателю на согласованных условиях.' },
@@ -714,19 +723,19 @@ const ru: FactoryText = {
     items: [
       {
         q: 'Продаёт ли ALSTAR алюминиевые рулоны другим предприятиям?',
-        a: 'Да. ALSTAR предлагает окрашенные алюминиевые рулоны другим производственным предприятиям и оптовым покупателям.',
+        a: 'Да. ALSTAR производит и продаёт окрашенные алюминиевые рулоны по индивидуальным требованиям местным и зарубежным производителям и оптовым покупателям.',
       },
       { q: 'Какой минимальный объём заказа?', a: 'Минимальный объём зависит от параметров продукта — от 3 тонн.' },
-      { q: 'Можно ли заказать индивидуальный цвет?', a: 'Да, цвет можно выбрать по коду RAL или по физическому образцу.' },
+      { q: 'Можно ли заказать индивидуальный цвет?', a: 'Да. Наши производственные возможности не ограничены каталогом стандартных цветов. Индивидуальный цвет можно изготовить по коду RAL или предоставленному образцу.' },
       { q: 'Какая толщина доступна?', a: 'Толщина подбирается под технические требования заказчика в диапазоне 0,10–0,60 мм.' },
       {
         q: 'Как выбрать тип покрытия?',
-        a: 'PE, PVDF или FEVE выбирают по области применения готового изделия и условиям эксплуатации.',
+        a: 'Тип покрытия выбирают по области применения изделия, условиям эксплуатации и техническим требованиям заказчика. Наряду с PE, PVDF и FEVE мы предлагаем и другие индивидуальные покрытия.',
       },
       { q: 'Можно ли получить образец?', a: 'Условия получения образца можно согласовать с отделом продаж ALSTAR.' },
       {
         q: 'Как рассчитывается цена?',
-        a: 'Цена зависит от толщины и ширины алюминия, типа покрытия, цвета, объёма заказа и других технических требований.',
+        a: 'Цена зависит от толщины и ширины алюминия, цвета, краски, типа покрытия, объёма заказа и индивидуальных технических требований.',
       },
       { q: 'За какое время готовится заказ?', a: 'Срок изготовления согласуется исходя из объёма и технических параметров.' },
       {
@@ -736,8 +745,8 @@ const ru: FactoryText = {
     ],
   },
   order: {
-    title: 'Алюминиевое сырьё для вашего производства',
-    text: 'Начните сотрудничество с ALSTAR. Оставьте заявку, чтобы подобрать алюминиевые рулоны под ваше производство, уточнить цены и получить индивидуальное коммерческое предложение.',
+    title: 'Алюминиевое сырьё под ваше производство',
+    text: 'Начните сотрудничество с ALSTAR. Оставьте заявку на оптовый заказ алюминиевых рулонов под ваши требования к цвету, краске, покрытию и техническим параметрам.',
     fields: {
       company: 'Название компании',
       name: 'Имя и фамилия',
@@ -775,15 +784,15 @@ const ru: FactoryText = {
 };
 
 const en: FactoryText = {
-  metaTitle: 'Prepainted Aluminium Coil & Foil — Manufacturer in Uzbekistan | ALSTAR',
+  metaTitle: 'Prepainted Aluminium Coil: Manufacturing and Wholesale | ALSTAR',
   metaDescription:
-    'ALSTAR makes and sells prepainted aluminium coil in Tashkent: PE, PVDF and FEVE coatings for ACP panels, roller shutters and other industrial products. Wholesale supply.',
+    'ALSTAR manufactures and wholesales aluminium coil in custom colours, paints, coatings and textures.',
   keywords:
     'color coated aluminum coil, prepainted aluminum coil, aluminium foil wholesale, coated aluminium coil manufacturer, PVDF aluminium coil, aluminium coil for ACP, aluminium foil Tashkent',
   kicker: 'ALSTAR — aluminium coil coating plant',
   title: 'Prepainted aluminium coil: production and sales',
   intro:
-    'Aluminium coil with PE, PVDF and FEVE coatings for makers of ACP panels, roller shutters, garage doors and other industrial products. Made to your technical parameters and supplied wholesale.',
+    'Prepainted aluminium coil for ACP panels and other industrial products. Made to your individual colour, paint, coating and technical requirements and supplied wholesale.',
   getQuote: 'Get a quote',
   chooseProduct: 'Choose a product',
   coil: 'Prepainted aluminium coil',
@@ -791,9 +800,9 @@ const en: FactoryText = {
   about: {
     title: 'About the plant',
     paragraphs: [
-      'The ALSTAR coating plant specialises in applying decorative and protective coatings to aluminium coil.',
-      'We make prepainted aluminium coil not only for ALSTAR composite panels but also for other manufacturers in Uzbekistan and abroad, and sell it wholesale.',
-      'Every order is made to the customer’s line of production, technical requirements, colour, texture, thickness and width.',
+      'ALSTAR is a manufacturing company that specialises in painting aluminium coil and applying a variety of decorative and protective coatings.',
+      'Alongside our own products, we make prepainted aluminium coil for industrial companies in Uzbekistan and abroad, and sell it wholesale.',
+      'Our production is not limited to standard colours and coatings. Every product is made to the customer’s individual requirements.',
     ],
     photoAlt: 'ALSTAR plant: the production hall and line',
     facts: [
@@ -806,18 +815,18 @@ const en: FactoryText = {
   product: {
     title: 'What is prepainted aluminium foil?',
     paragraphs: [
-      'Prepainted aluminium foil is thin aluminium with a special decorative and protective coating. It is one of the main raw materials for many industrial products.',
-      'It is supplied in coils and processed at the customer’s factory by cutting, bending, profiling and other methods.',
+      'Prepainted aluminium foil is a thin aluminium material finished with decorative and protective coatings. It is used as a raw material for many industrial products.',
+      'It is made in the colour, paint, coating and texture the customer needs and supplied in coils.',
     ],
     featuresTitle: 'Key properties',
     features: [
       'Light weight',
       'Corrosion resistance',
       'Easy to bend and form',
-      'Even decorative coating',
-      'Wide range of colours and textures',
-      'UV and weather resistance, depending on the coating',
-      'Easy to process on industrial equipment',
+      'Custom choice of colour and paint',
+      'A variety of decorative and protective coatings',
+      'Outdoor durability, depending on the coating',
+      'Easy to process',
     ],
     views: { coil: 'Coil', side: 'Side view' },
     sideAlt: 'Side view of an aluminium coil: inner diameter 405 or 505 mm',
@@ -844,7 +853,7 @@ const en: FactoryText = {
   },
   applications: {
     title: 'Where is our product used?',
-    intro: 'Aluminium coil is not only for ACP panels — it is a raw material for many industries.',
+    intro: 'ALSTAR aluminium coil is a raw material not only for ACP panels but for many other industrial products. The colour, paint and coating are chosen to suit the conditions the product will be used in.',
     items: [
       { title: 'ACP composite panels', text: 'Production of the outer and back aluminium layers of composite panels.' },
       { title: 'Roller shutters and blinds', text: 'Production of protective slats and metal profiles for windows and doors.' },
@@ -860,7 +869,7 @@ const en: FactoryText = {
   },
   customers: {
     title: 'Who do we work with?',
-    text: 'ALSTAR supplies industrial companies, manufacturers, distributors and wholesale buyers with prepainted aluminium coil made to their own technical parameters.',
+    text: 'ALSTAR makes and supplies aluminium coil for industrial companies, manufacturers, distributors and wholesale buyers, with the colour, paint, coating and technical parameters tailored to each order.',
     listTitle: 'Main buyers',
     items: [
       'ACP panel factories',
@@ -877,49 +886,47 @@ const en: FactoryText = {
     cta: 'Start working with us',
   },
   coatings: {
-    title: 'Three coatings for different production needs',
-    rows: {
-      type: 'Coating type',
-      thickness: 'Coating thickness',
-      use: 'Application',
-      uv: 'UV resistance',
-      gloss: 'Gloss options',
-      benefits: 'Main benefits',
-    },
-    items: {
-      PE: {
-        full: 'Polyester',
-        text: 'A cost-effective coating for interiors, decorative elements and places with limited exposure to weather.',
-        thickness: '18 µm',
-        use: 'Interiors and decorative elements',
-        uv: 'Medium',
-        gloss: 'Matte to glossy',
-        benefits: 'Cost-effective',
+    title: 'A wide choice of colours and coatings',
+    items: [
+      {
+        title: 'Colours',
+        subtitle: 'Custom colour solutions',
+        text: 'A wide variety of colours made to the customer’s design and production requirements.',
+        rows: [
+          ['Colour system', 'RAL and custom colours'],
+          ['Colour selection', 'By code or sample'],
+          ['Colour effects', 'Standard and special'],
+          ['Main benefit', 'Colour choice not limited to the catalogue'],
+        ],
       },
-      PVDF: {
-        full: 'Polyvinylidene fluoride',
-        text: 'For products that need high resistance to sun, rain and the outdoor environment.',
-        thickness: 'from 25 µm',
-        use: 'Façades and other outdoor structures',
-        uv: 'High',
-        gloss: 'Matte and semi-matte',
-        benefits: 'High outdoor durability',
+      {
+        title: 'Paints and coatings',
+        subtitle: 'Custom technical solutions',
+        text: 'Paints and coatings to suit the product’s application and operating conditions.',
+        rows: [
+          ['Coating types', 'PE, PVDF, FEVE and others'],
+          ['Paint type', 'To suit the order'],
+          ['Coating thickness', 'To technical requirements'],
+          ['Main benefit', 'Custom choice of coating'],
+        ],
       },
-      FEVE: {
-        full: 'Fluoroethylene vinyl ether',
-        text: 'For products that need a highly decorative look, saturated colour, gloss and weather resistance.',
-        thickness: 'from 25 µm',
-        use: 'Decorative façades and signage',
-        uv: 'High',
-        gloss: 'Matte to high gloss',
-        benefits: 'Saturated colour and gloss',
+      {
+        title: 'Textures and surface effects',
+        subtitle: 'Custom decorative solutions',
+        text: 'Decorative surfaces to match the look and design the product needs.',
+        rows: [
+          ['Surface finish', 'Matte and glossy'],
+          ['Decorative textures', 'Wood, marble and others'],
+          ['Special effects', 'Metallic, mirror, pearlescent'],
+          ['Main benefit', 'Custom choice of surface and texture'],
+        ],
       },
-    },
+    ],
     choose: 'Select in the configurator',
   },
   colours: {
     title: 'Colour and texture to suit your production',
-    text: 'ALSTAR paints aluminium coil in standard RAL colours, decorative textures and colours matched to the customer’s sample.',
+    text: 'ALSTAR paints aluminium coil in standard and custom colours, with a variety of decorative textures and special surface effects.\n\nThe colours and textures in the catalogue are only some examples of what we can produce. Custom orders are not limited to the catalogue.',
     categoryLabel: 'Colour and texture type',
     categories: {
       ral: 'RAL Classic',
@@ -966,20 +973,21 @@ const en: FactoryText = {
       ['Standard width', '1240 mm'],
       ['Maximum weight', '5000 kg'],
       ['Inner diameter', '405 or 505 mm'],
-      ['Coating types', 'PE / PVDF / FEVE'],
-      ['PE coating', '18 µm'],
-      ['PVDF / FEVE coating', 'from 25 µm'],
-      ['Back coating', '5–8 µm'],
-      ['Gloss level', '5–90 GU'],
+      ['Coating types', 'PE, PVDF, FEVE and other coatings'],
+      ['Paint type', 'To the customer’s requirements'],
+      ['Coating thickness', 'To technical requirements'],
+      ['Back coating', 'To order requirements'],
+      ['Gloss level', '5–90 GU, to individual requirements'],
       ['Protective film', '50 or 70 µm'],
       ['Production capacity', '500 t/month'],
       ['Minimum order', 'from 3 t'],
       ['Lead time', 'from 7 days'],
     ],
+    note: 'Orders with special colours, paints, coatings or technical parameters are agreed individually.',
   },
   configurator: {
-    title: 'Configure your product',
-    intro: 'Choose the parameters — the specification builds itself and goes into your request.',
+    title: 'Tailor the product to your needs',
+    intro: 'Choose the parameters that suit your production or enter your individual requirements.',
     fields: {
       use: 'Application',
       alloy: 'Aluminium alloy',
@@ -992,6 +1000,9 @@ const en: FactoryText = {
       antiScratch: 'Anti-scratch coating',
       tonnes: 'Order volume',
     },
+    coatingOptions: { PE: 'PE', PVDF: 'PVDF', FEVE: 'FEVE', custom: 'Custom coating', advice: 'Specialist’s recommendation' },
+    coatingName: 'Name of the coating or paint you need',
+    coatingNamePlaceholder: 'For example: epoxy paint',
     standard: 'standard',
     yes: 'Yes',
     no: 'No',
@@ -1004,6 +1015,7 @@ const en: FactoryText = {
     notices: {
       alloy: 'Alloy 3003 is made on request.',
       custom: 'A custom colour is agreed by RAL code or physical sample.',
+      customCoating: 'A custom coating is agreed separately, based on your technical requirements.',
       volumeLow: 'The minimum order is 3 t. Smaller volumes are agreed separately.',
       volumeHigh: 'The volume exceeds monthly capacity (500 t) — the delivery schedule is agreed separately.',
       gloss: 'This gloss is unusual for this type of colour — it is agreed on a sample.',
@@ -1015,10 +1027,10 @@ const en: FactoryText = {
     title: 'Why ALSTAR?',
     items: [
       { title: 'Local production', text: 'Coil made in Uzbekistan helps you depend less on imports.' },
-      { title: 'Made to order', text: 'Thickness, width, colour and coating to suit your production.' },
+      { title: 'Made to order', text: 'Products made to the customer’s colour, paint, coating, texture and technical requirements.' },
       { title: 'Short lead times', text: 'Made within the agreed time, depending on parameters and volume.' },
       { title: 'Wholesale', text: 'Large-volume orders for industrial companies.' },
-      { title: 'Choice of colour', text: 'Painting to RAL or to your own samples.' },
+      { title: 'Broad production capabilities', text: 'Custom production solutions that go beyond standard colours and coatings.' },
       { title: 'Quality control', text: 'Product parameters are checked with laboratory tests.' },
       { title: 'Simple logistics', text: 'Work directly with a local manufacturer.' },
       { title: 'Long-term partnership', text: 'Lasting cooperation with companies that buy aluminium regularly.' },
@@ -1028,7 +1040,7 @@ const en: FactoryText = {
     title: 'How to order',
     steps: [
       { title: 'Send a request', text: 'Tell us about your company and what the product must do.' },
-      { title: 'Agree the parameters', text: 'We settle thickness, width, coating, colour and volume.' },
+      { title: 'Agree the technical parameters', text: 'We settle the colour, paint, coating, texture, thickness, width and volume you need.' },
       { title: 'Quote', text: 'We agree the price, lead time and delivery terms.' },
       { title: 'Production', text: 'We make the product to the approved parameters.' },
       { title: 'Delivery', text: 'You receive the finished product on the agreed terms.' },
@@ -1040,27 +1052,27 @@ const en: FactoryText = {
     items: [
       {
         q: 'Does ALSTAR sell aluminium coil to other companies?',
-        a: 'Yes. ALSTAR supplies prepainted aluminium coil to other manufacturers and to wholesale buyers.',
+        a: 'Yes. ALSTAR makes and sells prepainted aluminium coil to individual requirements for manufacturers in Uzbekistan and abroad and for wholesale buyers.',
       },
       { q: 'What is the minimum order?', a: 'The minimum order depends on the product parameters and starts from 3 t.' },
-      { q: 'Can I order a custom colour?', a: 'Yes, a custom colour can be chosen by RAL code or physical sample.' },
+      { q: 'Can I order a custom colour?', a: 'Yes. Our production is not limited to the standard colour catalogue. We can make a custom colour from a RAL code or a sample you provide.' },
       { q: 'What thicknesses are available?', a: 'Thickness is chosen to suit your technical requirements, from 0.10 to 0.60 mm.' },
       {
         q: 'How do I choose a coating?',
-        a: 'PE, PVDF or FEVE is chosen by the application of the finished product and its operating conditions.',
+        a: 'The coating is chosen to suit the product’s application, its operating conditions and your technical requirements. Alongside PE, PVDF and FEVE, we also offer other custom coatings.',
       },
       { q: 'Can I get a sample?', a: 'You can agree the terms for a sample with the ALSTAR sales team.' },
       {
         q: 'How is the price calculated?',
-        a: 'The price depends on aluminium thickness and width, coating, colour, order volume and other technical requirements.',
+        a: 'The price depends on aluminium thickness and width, colour, paint, coating type, order volume and individual technical requirements.',
       },
       { q: 'How long does an order take?', a: 'The lead time is agreed based on the volume and technical parameters.' },
       { q: 'Can companies abroad buy from you?', a: 'Yes, buyers abroad can agree export and delivery terms with the sales team.' },
     ],
   },
   order: {
-    title: 'Aluminium raw material for your production',
-    text: 'Start working with ALSTAR. Send a request to choose the right aluminium coil, check prices and get an individual quote.',
+    title: 'Aluminium raw material to suit your production',
+    text: 'Start working with ALSTAR. Send a request to order aluminium coil wholesale, made to your individual colour, paint, coating and technical requirements.',
     fields: {
       company: 'Company name',
       name: 'Full name',
