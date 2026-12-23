@@ -39,6 +39,23 @@ function text<K extends string>(row: Record<`${K}_${Locale}`, string>, key: K): 
   return { uz, ru: row[`${key}_ru`] || uz, en: row[`${key}_en`] || uz };
 }
 
+/**
+ * Names from ALSTAR (23 Dec) for the projects the admin still calls "Nomsiz" (untitled).
+ * A real name typed in the admin replaces them.
+ */
+const projectNames: Record<string, Record<Locale, string>> = {
+  'nomsiz-1': {
+    uz: 'Nizomiy nomidagi Toshkent davlat pedagogika universiteti yotoqxonasi',
+    ru: 'Общежитие Ташкентского государственного педагогического университета имени Низами',
+    en: 'Dormitory of the Nizami Tashkent State Pedagogical University',
+  },
+  'nomsiz-2': {
+    uz: 'Vaziyatlar markazi',
+    ru: 'Ситуационный центр',
+    en: 'Situation Centre',
+  },
+};
+
 const sections: { [K in keyof ApiContent]: (data: ApiContent[K]) => void } = {
   site(s) {
     const address = text(s, 'address');
@@ -130,7 +147,9 @@ const sections: { [K in keyof ApiContent]: (data: ApiContent[K]) => void } = {
       const photos = [row, ...row.images].map(picture).filter((p) => p.url);
       if (row.is_concept || !photos.length) return [];
       photos.forEach((p, i) => setApiPicture(`gallery-${row.slug}-${i + 1}`, p));
-      return [{ slug: row.slug, title: text(row, 'title'), finish: text(row, 'finish'), location: row.location, photos: photos.length }];
+      const untitled = row.title_uz.trim().toLowerCase() === 'nomsiz';
+      const title = (untitled && projectNames[row.slug]) || text(row, 'title');
+      return [{ slug: row.slug, title, finish: text(row, 'finish'), location: row.location, photos: photos.length }];
     });
     replace(projects, items);
   },
