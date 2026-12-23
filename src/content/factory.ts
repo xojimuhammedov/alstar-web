@@ -45,7 +45,7 @@ export const ralColours: RalColour[] = [
  * ALSTAR objects in metallic or mirror, so those two are the designer's pictures.
  */
 export const categories = [
-  { id: 'ral', example: 'gallery-nyuport-g1-1' },
+  { id: 'ral', example: null },
   { id: 'matte', example: 'gallery-bodomzor-1' },
   { id: 'glossy', example: 'gallery-oqtepa-lavash-1' },
   { id: 'metallic', example: 'series-metallic' },
